@@ -1,0 +1,5 @@
+# Pinned environment used for the reported experiments (Python 3.12)
+numpy==2.5.5
+scipy==1.18.1
+networkx==3.7
+matplotlib==3.11.2

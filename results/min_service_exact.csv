@@ -1,0 +1,3 @@
+demand_scale,beams,service_floor_pct,cold_greedy_mbps,warm_cold_mbps,milp_incumbent_mbps,milp_upper_bound_mbps,milp_certified_optimal,candidate_gap_to_optimum_pct,cold_solve_ms,warm_and_cold_solve_ms,milp_solve_ms,milp_status
+0.5,7,30.0,594.2300036364768,596.7129889812326,611.7627893145757,611.7627893145757,1,2.460071223064253,2.2991870009718696,28.293637000388117,770.4355770001712,Optimization terminated successfully. (HiGHS Status 7: Optimal)
+0.75,7,30.0,806.1768922712787,806.1768922712787,851.5570401752213,851.5570401752211,1,5.329079059061614,2.3738780000712723,28.46171199962555,3135.8873520002817,Optimization terminated successfully. (HiGHS Status 7: Optimal)

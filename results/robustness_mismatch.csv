@@ -1,0 +1,25 @@
+epoch,start_s,beams,parameter,value,nominal_feasible_on_perturbed,violation_count,first_violation
+0,-75.0,187,guard_margin,-2,1,0,
+0,-75.0,187,guard_margin,0,1,0,
+0,-75.0,187,guard_margin,2,0,1,(C4) HD-FDD guard-band collisions: 820
+0,-75.0,187,guard_margin,4,0,1,(C4) HD-FDD guard-band collisions: 1641
+0,-75.0,187,ta_bias,2,0,1,(C4) HD-FDD guard-band collisions: 379
+0,-75.0,187,interference_scale,0.9,1,0,
+0,-75.0,187,interference_scale,1.0,1,0,
+0,-75.0,187,interference_scale,1.1,0,2,(C9-DL) Aggregate interference exceeds 0.25 at 486 active beam-slots
+1,-1.0,313,guard_margin,-2,1,0,
+1,-1.0,313,guard_margin,0,1,0,
+1,-1.0,313,guard_margin,2,0,1,(C4) HD-FDD guard-band collisions: 1576
+1,-1.0,313,guard_margin,4,0,1,(C4) HD-FDD guard-band collisions: 3030
+1,-1.0,313,ta_bias,2,0,1,(C4) HD-FDD guard-band collisions: 720
+1,-1.0,313,interference_scale,0.9,1,0,
+1,-1.0,313,interference_scale,1.0,1,0,
+1,-1.0,313,interference_scale,1.1,0,2,(C9-DL) Aggregate interference exceeds 0.25 at 1098 active beam-slots
+2,75.0,185,guard_margin,-2,1,0,
+2,75.0,185,guard_margin,0,1,0,
+2,75.0,185,guard_margin,2,0,1,(C4) HD-FDD guard-band collisions: 833
+2,75.0,185,guard_margin,4,0,1,(C4) HD-FDD guard-band collisions: 1694
+2,75.0,185,ta_bias,2,0,1,(C4) HD-FDD guard-band collisions: 407
+2,75.0,185,interference_scale,0.9,1,0,
+2,75.0,185,interference_scale,1.0,1,0,
+2,75.0,185,interference_scale,1.1,0,2,(C9-DL) Aggregate interference exceeds 0.25 at 494 active beam-slots

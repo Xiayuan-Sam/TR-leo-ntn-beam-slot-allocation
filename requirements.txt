@@ -1,0 +1,7 @@
+# Report 1.1. Linux distribution builds may add local version suffixes.
+numpy==2.3.5
+scipy==1.16.3
+networkx==3.2.1
+matplotlib==3.10.7
+# Used by the Pandoc and LibreOffice PDF build when Tectonic is unavailable.
+lxml==6.0.2
