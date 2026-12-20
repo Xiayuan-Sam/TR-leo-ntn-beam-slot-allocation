@@ -3,7 +3,7 @@ export OPENBLAS_NUM_THREADS = 1
 export OMP_NUM_THREADS = 1
 TECTONIC ?= tectonic
 
-.PHONY: test sensitivity p1 full-pass-quota full-pass-baselines full-pass-final pricing report all
+.PHONY: test sensitivity p1 full-pass-quota full-pass-baselines full-pass-final pricing report html all
 
 test:
 	$(PYTHON) -m unittest test_beam_slot_allocation -v
@@ -44,6 +44,9 @@ else
 	@printf '%s\n' 'LaTeX sources are required to build the report. The compiled PDF is in technical_report/main.pdf.' >&2
 	@exit 1
 endif
+
+html:
+	$(PYTHON) technical_report/build_html.py
 
 all: test sensitivity p1 full-pass-quota full-pass-baselines full-pass-final pricing
 ifneq ($(wildcard technical_report/main.tex),)

@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constraint-Coupled Beam–Slot Allocation and Cross-Pattern Transition for Regenerative LEO NTN HD-FDD Systems</title>
+<meta name="description" content="Technical report: Constraint-Coupled Beam–Slot Allocation and Cross-Pattern Transition for Regenerative LEO NTN HD-FDD Systems">
+<meta name="author" content="DeepSeek, Gemini and GPT">
+<link rel="canonical" href="https://xiayuan-sam.github.io/TR-leo-ntn-beam-slot-allocation/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Constraint-Coupled Beam–Slot Allocation and Cross-Pattern Transition for Regenerative LEO NTN HD-FDD Systems">
+<meta property="og:url" content="https://xiayuan-sam.github.io/TR-leo-ntn-beam-slot-allocation/">
+<meta property="og:description" content="Technical Report TR-LEO-HDFDD-2026-01. Constraint-coupled DL/UL beam-slot allocation and cross-pattern transition for regenerative LEO NTN HD-FDD systems, with reproducible experiment code.">
+<link rel="stylesheet" href="style.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">TR-LEO-HDFDD-2026-01 &middot; v1.1</span>
+    <nav>
+      <a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation">GitHub repository</a>
+      <a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation/tree/main/results">Results &amp; CSV</a>
+      <a href="assets/report.pdf">PDF</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Contents</h2>
+    <ul>
+<li><a href="#executive-summary" id="toc-executive-summary">Executive Summary</a></li>
+<li><a href="#acronyms-and-notation" id="toc-acronyms-and-notation">Acronyms and Notation</a>
+<ul>
+<li><a href="#acronyms" id="toc-acronyms">Acronyms</a></li>
+<li><a href="#main-symbols" id="toc-main-symbols">Main Symbols</a></li>
+</ul></li>
+<li><a href="#sec:introduction" id="toc-sec:introduction">1 Introduction</a>
+<ul>
+<li><a href="#background-and-motivation" id="toc-background-and-motivation">1.1 Background and Motivation</a></li>
+<li><a href="#sec:scope" id="toc-sec:scope">1.2 Scope and Non-Goals</a></li>
+<li><a href="#contributions" id="toc-contributions">1.3 Contributions</a></li>
+<li><a href="#sec:related" id="toc-sec:related">1.4 Related Work and Positioning</a></li>
+<li><a href="#report-organization" id="toc-report-organization">1.5 Report Organization</a></li>
+</ul></li>
+<li><a href="#sec:system" id="toc-sec:system">2 System Model and Assumptions</a>
+<ul>
+<li><a href="#geometry-and-per-beam-rtt-envelope" id="toc-geometry-and-per-beam-rtt-envelope">2.1 Geometry and Per-Beam RTT Envelope</a></li>
+<li><a href="#hd-fdd-guard-band" id="toc-hd-fdd-guard-band">2.2 HD-FDD Guard Band</a></li>
+<li><a href="#nr-ntn-timing-windows" id="toc-nr-ntn-timing-windows">2.3 NR NTN Timing Windows</a></li>
+<li><a href="#common-channels-ssb-and-prach" id="toc-common-channels-ssb-and-prach">2.4 Common Channels: SSB and PRACH</a></li>
+<li><a href="#rate-and-interference-model" id="toc-rate-and-interference-model">2.5 Rate and Interference Model</a></li>
+<li><a href="#cyclic-pattern-epoch-and-transition-timeline" id="toc-cyclic-pattern-epoch-and-transition-timeline">2.6 Cyclic Pattern, Epoch and Transition Timeline</a></li>
+<li><a href="#key-modeling-assumptions" id="toc-key-modeling-assumptions">2.7 Key Modeling Assumptions</a></li>
+</ul></li>
+<li><a href="#sec:formulation" id="toc-sec:formulation">3 Unified Mathematical Formulation</a>
+<ul>
+<li><a href="#sets-parameters-and-decision-variables" id="toc-sets-parameters-and-decision-variables">3.1 Sets, Parameters and Decision Variables</a></li>
+<li><a href="#constraints" id="toc-constraints">3.2 Constraints</a></li>
+<li><a href="#objective-and-fairness-linearization" id="toc-objective-and-fairness-linearization">3.3 Objective and Fairness Linearization</a></li>
+<li><a href="#cross-pattern-transition-constraints" id="toc-cross-pattern-transition-constraints">3.4 Cross-Pattern Transition Constraints</a></li>
+<li><a href="#problem-size-and-computational-complexity" id="toc-problem-size-and-computational-complexity">3.5 Problem Size and Computational Complexity</a></li>
+</ul></li>
+<li><a href="#sec:algorithms" id="toc-sec:algorithms">4 Algorithms, Correctness Properties and Complexity</a>
+<ul>
+<li><a href="#independent-verifier" id="toc-independent-verifier">4.1 Independent Verifier</a></li>
+<li><a href="#incremental-feasibility-state" id="toc-incremental-feasibility-state">4.2 Incremental Feasibility State</a></li>
+<li><a href="#shared-quota-and-dynamic-exponential-barrier-filling" id="toc-shared-quota-and-dynamic-exponential-barrier-filling">4.3 Shared Quota and Dynamic Exponential-Barrier Filling</a></li>
+<li><a href="#budgeted-same-slot-1-to-k-exchange" id="toc-budgeted-same-slot-1-to-k-exchange">4.4 Budgeted Same-Slot 1-to-<span class="math inline">\(k\)</span> Exchange</a></li>
+<li><a href="#budgeted-online-admission" id="toc-budgeted-online-admission">4.5 Budgeted Online Admission</a></li>
+<li><a href="#exact-milp-benchmark-structures" id="toc-exact-milp-benchmark-structures">4.6 Exact MILP Benchmark Structures</a></li>
+<li><a href="#transition-planner-correctness" id="toc-transition-planner-correctness">4.7 Transition Planner Correctness</a></li>
+<li><a href="#complexity-summary-and-hyperparameters" id="toc-complexity-summary-and-hyperparameters">4.8 Complexity Summary and Hyperparameters</a></li>
+</ul></li>
+<li><a href="#sec:reproducibility" id="toc-sec:reproducibility">5 Software Architecture and Reproducibility</a>
+<ul>
+<li><a href="#environment-and-dependencies" id="toc-environment-and-dependencies">5.1 Environment and Dependencies</a></li>
+<li><a href="#module-map" id="toc-module-map">5.2 Module Map</a></li>
+<li><a href="#reproduction-commands" id="toc-reproduction-commands">5.3 Reproduction Commands</a></li>
+<li><a href="#determinism-seeds-and-timing-accounting" id="toc-determinism-seeds-and-timing-accounting">5.4 Determinism, Seeds and Timing Accounting</a></li>
+<li><a href="#regression-tests-and-verifier-coverage" id="toc-regression-tests-and-verifier-coverage">5.5 Regression Tests and Verifier Coverage</a></li>
+<li><a href="#inputoutput-and-data-dictionary" id="toc-inputoutput-and-data-dictionary">5.6 Input/Output and Data Dictionary</a></li>
+</ul></li>
+<li><a href="#sec:experiments" id="toc-sec:experiments">6 Experimental Methodology and Results</a>
+<ul>
+<li><a href="#metric-definitions" id="toc-metric-definitions">6.1 Metric Definitions</a></li>
+<li><a href="#experimental-scenarios" id="toc-experimental-scenarios">6.2 Experimental Scenarios</a></li>
+<li><a href="#full-arc-comparison-and-paired-exchange-test" id="toc-full-arc-comparison-and-paired-exchange-test">6.3 Full-Arc Comparison and Paired Exchange Test</a></li>
+<li><a href="#full-arc-quota-baselines" id="toc-full-arc-quota-baselines">6.4 Full-Arc Quota Baselines</a></li>
+<li><a href="#representative-epochs" id="toc-representative-epochs">6.5 Representative Epochs</a></li>
+<li><a href="#multi-seed-statistics" id="toc-multi-seed-statistics">6.6 Multi-Seed Statistics</a></li>
+<li><a href="#multi-parameter-sensitivity" id="toc-multi-parameter-sensitivity">6.7 Multi-Parameter Sensitivity</a></li>
+<li><a href="#boundary-feasibility-and-restoration" id="toc-boundary-feasibility-and-restoration">6.8 Boundary Feasibility and Restoration</a></li>
+<li><a href="#small-exact-comparison" id="toc-small-exact-comparison">6.9 Small Exact Comparison</a></li>
+<li><a href="#upper-bound-and-pricing-trials" id="toc-upper-bound-and-pricing-trials">6.10 Upper Bound and Pricing Trials</a></li>
+<li><a href="#sec:robustness" id="toc-sec:robustness">6.11 Guard and Interference Robustness</a></li>
+<li><a href="#statistical-caveats" id="toc-statistical-caveats">6.12 Statistical Caveats</a></li>
+</ul></li>
+<li><a href="#sec:deployment" id="toc-sec:deployment">7 Physical Parameter Rationale and Deployment Considerations</a>
+<ul>
+<li><a href="#physical-and-system-parameter-rationale" id="toc-physical-and-system-parameter-rationale">7.1 Physical and System Parameter Rationale</a></li>
+<li><a href="#deployment-boundaries-and-engineering-interface" id="toc-deployment-boundaries-and-engineering-interface">7.2 Deployment Boundaries and Engineering Interface</a></li>
+</ul></li>
+<li><a href="#sec:limitations" id="toc-sec:limitations">8 Limitations, Deployment Boundaries and Future Work</a>
+<ul>
+<li><a href="#model-and-simulation-limitations" id="toc-model-and-simulation-limitations">8.1 Model and Simulation Limitations</a></li>
+<li><a href="#deployment-boundaries" id="toc-deployment-boundaries">8.2 Deployment Boundaries</a></li>
+<li><a href="#future-work" id="toc-future-work">8.3 Future Work</a></li>
+</ul></li>
+<li><a href="#sec:conclusion" id="toc-sec:conclusion">9 Conclusion</a></li>
+<li><a href="#app:derivations" id="toc-app:derivations">Appendix A: Derivations and Supporting Proofs</a>
+<ul>
+<li><a href="#a.1-spherical-earth-slant-range-and-rtt-envelope" id="toc-a.1-spherical-earth-slant-range-and-rtt-envelope">A.1 Spherical-Earth Slant Range and RTT Envelope</a></li>
+<li><a href="#a.2-fairness-credit-linearization" id="toc-a.2-fairness-credit-linearization">A.2 Fairness Credit Linearization</a></li>
+<li><a href="#a.3-airtime-relaxation-upper-bound" id="toc-a.3-airtime-relaxation-upper-bound">A.3 Airtime-Relaxation Upper Bound</a></li>
+<li><a href="#a.4-continuous-ack-flow-integrality" id="toc-a.4-continuous-ack-flow-integrality">A.4 Continuous ACK Flow Integrality</a></li>
+<li><a href="#a.5-transition-boundary-mapping" id="toc-a.5-transition-boundary-mapping">A.5 Transition Boundary Mapping</a></li>
+</ul></li>
+<li><a href="#app:data" id="toc-app:data">Appendix B: Data Dictionary and File Manifest</a>
+<ul>
+<li><a href="#b.1-main-313-beam-full-pass-csv" id="toc-b.1-main-313-beam-full-pass-csv">B.1 Main 313-Beam Full-Pass CSV</a></li>
+<li><a href="#b.2-sensitivity-and-baseline-csvs" id="toc-b.2-sensitivity-and-baseline-csvs">B.2 Sensitivity and Baseline CSVs</a></li>
+<li><a href="#b.3-result-figures" id="toc-b.3-result-figures">B.3 Result Figures</a></li>
+</ul></li>
+<li><a href="#app:params" id="toc-app:params">Appendix C: Default Parameters</a>
+<ul>
+<li><a href="#c.1-geometry-air-interface-and-scheduler-defaults" id="toc-c.1-geometry-air-interface-and-scheduler-defaults">C.1 Geometry, Air Interface and Scheduler Defaults</a></li>
+<li><a href="#c.2-313-beam-main-experiment-overrides" id="toc-c.2-313-beam-main-experiment-overrides">C.2 313-Beam Main Experiment Overrides</a></li>
+<li><a href="#c.3-small-exact-benchmark-configuration" id="toc-c.3-small-exact-benchmark-configuration">C.3 Small Exact Benchmark Configuration</a></li>
+</ul></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+  </aside>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Technical Report &middot; TR-LEO-HDFDD-2026-01 &middot; v1.1 revised English edition</p>
+      <h1>Constraint-Coupled Beam–Slot Allocation and Cross-Pattern Transition for Regenerative LEO NTN HD-FDD Systems</h1>
+      <p class="authors">DeepSeek, Gemini and GPT<span>with assistance from Yuan Xia</span></p>
+      <p class="meta">December 20, 2026 &middot; Single-satellite regenerative LEO NTN HD-FDD beam&ndash;slot scheduling and pattern transition</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation">View code on GitHub</a>
+        <a class="btn" href="assets/report.pdf">Download PDF</a>
+        <a class="btn" href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation/tree/main/results">Results &amp; data</a>
+      </div>
+    </section>
+
+<h1 class="unnumbered" id="executive-summary">Executive Summary</h1>
+<p>A regenerative low-Earth-orbit satellite must choose which ground positions to serve in each downlink and uplink slot. A half-duplex terminal cannot receive and transmit at the same time. Propagation delay varies across the footprint and throughout a pass, so a pattern that works at one position can cause collisions at another. Switching between two valid patterns can also leave scheduled data without control or feedback.</p>
+<h4 id="method.">Method.</h4>
+<p>The scheduler places an SSB within the first 5 ms of each cycle and pairs it with a later PRACH in that cycle. It reserves service for each beam, fills remaining capacity using an interference penalty, and tries to replace one active data beam with one or more better uses of the same slot. Independent checks cover steady feasibility, control dependencies and absolute-time boundaries. A separate admission test accounts for silent cycles and omitted transmissions. The study assumes reserved control resources within illuminated slots.</p>
+<h4 id="results.">Results.</h4>
+<p>Across 125 epochs of one simulated pass, the exchange policy delivers <strong><span>6,568.16</span> Mbit/s</strong>. The same construction without exchange delivers <span>6,327.82</span> Mbit/s. The paired gain is <strong><span>3.80%</span></strong>. The quota-only method delivers <span>5,020.31</span> Mbit/s. The exchange policy meets the 30% floor in <span>125</span> of 125 epochs. Its lowest service is <span>31.48%</span>. Exchange reduces the weakest beam’s service in <span>63</span> epochs relative to the paired control.</p>
+<p>The exchange policy reaches <span>91.34%</span> of the airtime bound. The bound equals eligible demand in <span>118</span> epochs to numerical precision. The largest measured planning time is <span>960.6</span> ms, with <span>0</span> missed full-pass targets. Advance planning is required because the decision can change the previous epoch’s last cycle.</p>
+<h4 id="scope.">Scope.</h4>
+<p>The results use one orbit, a fixed grid and a normalized link model. The additional experiments cover three demand seeds, twelve parameter settings, separate guard and interference perturbations and seven-beam exact benchmarks. The exchange method met the service floor in <span>60</span> of 60 sensitivity runs, with <span>0</span> missed time targets. Its mean paired improvement over the better of multi-start and LNS was <span>27.4%</span> across nine seed and epoch pairs. In three boundary tests a slot-level search found gaps of <span>49–58</span> slots. Full-pass throughput uses cycle-aligned gaps. The shorter gaps still need end-to-end timing and service evaluation.</p>
+<h1 class="unnumbered" id="acronyms-and-notation">Acronyms and Notation</h1>
+<h2 class="unnumbered" id="acronyms">Acronyms</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Acronym</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ACK</td>
+<td style="text-align: left;">Acknowledgement (HARQ-ACK)</td>
+</tr>
+<tr>
+<td style="text-align: left;">LNS</td>
+<td style="text-align: left;">Large Neighborhood Search</td>
+</tr>
+<tr>
+<td style="text-align: left;">BH / BHTP</td>
+<td style="text-align: left;">Beam Hopping / Beam Hopping Time Plan</td>
+</tr>
+<tr>
+<td style="text-align: left;">CCE</td>
+<td style="text-align: left;">Control Channel Element</td>
+</tr>
+<tr>
+<td style="text-align: left;">DCI</td>
+<td style="text-align: left;">Downlink Control Information</td>
+</tr>
+<tr>
+<td style="text-align: left;">DL / UL</td>
+<td style="text-align: left;">Downlink / Uplink</td>
+</tr>
+<tr>
+<td style="text-align: left;">FDD / HD-FDD</td>
+<td style="text-align: left;">Frequency-Division Duplex / Half-Duplex FDD</td>
+</tr>
+<tr>
+<td style="text-align: left;">HARQ</td>
+<td style="text-align: left;">Hybrid Automatic Repeat Request</td>
+</tr>
+<tr>
+<td style="text-align: left;">LEO</td>
+<td style="text-align: left;">Low Earth Orbit</td>
+</tr>
+<tr>
+<td style="text-align: left;">MILP</td>
+<td style="text-align: left;">Mixed-Integer Linear Program</td>
+</tr>
+<tr>
+<td style="text-align: left;">NTN</td>
+<td style="text-align: left;">Non-Terrestrial Network</td>
+</tr>
+<tr>
+<td style="text-align: left;">PDSCH / PUSCH</td>
+<td style="text-align: left;">Physical Downlink / Uplink Shared Channel</td>
+</tr>
+<tr>
+<td style="text-align: left;">PRACH</td>
+<td style="text-align: left;">Physical Random Access Channel</td>
+</tr>
+<tr>
+<td style="text-align: left;">PUCCH</td>
+<td style="text-align: left;">Physical Uplink Control Channel</td>
+</tr>
+<tr>
+<td style="text-align: left;">RO / RACH</td>
+<td style="text-align: left;">Random Access Occasion / Random Access Channel</td>
+</tr>
+<tr>
+<td style="text-align: left;">RTT / TA</td>
+<td style="text-align: left;">Round-Trip Time / Timing Advance</td>
+</tr>
+<tr>
+<td style="text-align: left;">SSB</td>
+<td style="text-align: left;">Synchronization Signal Block</td>
+</tr>
+<tr>
+<td style="text-align: left;">SSB–PRACH pair</td>
+<td style="text-align: left;">Same-cycle pair of one SSB opportunity and one PRACH opportunity per beam position</td>
+</tr>
+<tr>
+<td style="text-align: left;">TDD</td>
+<td style="text-align: left;">Time-Division Duplex</td>
+</tr>
+</tbody>
+</table>
+<h2 class="unnumbered" id="main-symbols">Main Symbols</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(B, T\)</span></td>
+<td style="text-align: left;">Number of beam positions and number of slots per scheduling cycle</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(b, t, s\)</span></td>
+<td style="text-align: left;">Beam-position index, DL slot index, UL slot index</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(d\in\{{\mathrm{DL}},{\mathrm{UL}}\}\)</span></td>
+<td style="text-align: left;">Direction indicator</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({\mathcal{G}}_b\)</span></td>
+<td style="text-align: left;">HD-FDD guard-band set of forbidden UL–DL slot offsets for beam <span class="math inline">\(b\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\delta_b^-, \delta_b^+\)</span></td>
+<td style="text-align: left;">Lower and upper slot-offset bounds of <span class="math inline">\({\mathcal{G}}_b\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(r_b^-, r_b^+\)</span></td>
+<td style="text-align: left;">Minimum and maximum RTT over the beam footprint and epoch</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(T_s, T_{\mathrm{sw}}\)</span></td>
+<td style="text-align: left;">Slot duration and terminal Tx/Rx switching time</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({K_{\mathrm{offset}}}, K_1, K_2\)</span></td>
+<td style="text-align: left;">Cell-wide NTN scheduling offset and timing candidates</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({\mathcal{W}^{\mathrm{dci}}}(s)\)</span> / <span class="math inline">\({\mathcal{W}^{\mathrm{ack}}}(t)\)</span></td>
+<td style="text-align: left;">Valid DCI/PUSCH DL slot window for UL slot <span class="math inline">\(s\)</span> / valid ACK UL slot window for DL slot <span class="math inline">\(t\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(x^{d}_{b,t}\in\{0,1\}\)</span></td>
+<td style="text-align: left;">Beam illumination variable for beam <span class="math inline">\(b\)</span>, direction <span class="math inline">\(d\)</span>, slot <span class="math inline">\(t\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(c^{{\mathrm{DL}}}_{b,t}, c^{{\mathrm{UL}}}_{b,s}\in\{0,1\}\)</span></td>
+<td style="text-align: left;">Common-channel (SSB/SIB, PRACH) occupancy variables</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(p_{b,t}\in\{0,1\}\)</span></td>
+<td style="text-align: left;">PDSCH unicast data occupancy (denoted <span class="math inline">\(d_{b,t}\)</span> in the MILP code)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(u_{b,s}\in\{0,1\}\)</span></td>
+<td style="text-align: left;">PUSCH unicast data occupancy</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(z_{b,t,s}\in[0,1]\)</span></td>
+<td style="text-align: left;">Continuous ACK flow variable for PDSCH <span class="math inline">\((b,t)\)</span> and ACK UL slot <span class="math inline">\(s\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(q^{d}_{b}\ge 0\)</span></td>
+<td style="text-align: left;">Served traffic of beam <span class="math inline">\(b\)</span> in direction <span class="math inline">\(d\)</span> (kbit per cycle)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(D^{d}_{b}, R^{d}_{b}, w^{d}_{b}\)</span></td>
+<td style="text-align: left;">Demand, per-slot payload rate, and service weight</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(a^{d}_{b,j}\)</span></td>
+<td style="text-align: left;">Normalized interference coefficient from beam <span class="math inline">\(j\)</span> to victim beam <span class="math inline">\(b\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({I_{\max}}^{d}\)</span></td>
+<td style="text-align: left;">Per-active-beam cumulative interference limit in direction <span class="math inline">\(d\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({M_{\mathrm{DL}}}, {M_{\mathrm{UL}}}\)</span></td>
+<td style="text-align: left;">Maximum simultaneously active DL/UL beams per slot</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({C_{\mathrm{ACK}}}\)</span></td>
+<td style="text-align: left;">Maximum HARQ-ACKs per beam per UL slot</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\rho\)</span> or <span class="math inline">\({\rho_{\min}}\)</span></td>
+<td style="text-align: left;">Minimum per-beam DL+UL net-service ratio (default 0.30)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(S_t^d\)</span></td>
+<td style="text-align: left;">Set of active beams in direction <span class="math inline">\(d\)</span>, slot <span class="math inline">\(t\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(L_{t,b}^d\)</span></td>
+<td style="text-align: left;">Incremental cumulative interference load at victim <span class="math inline">\(b\)</span>, direction <span class="math inline">\(d\)</span>, slot <span class="math inline">\(t\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(Q_{b,d}(p)\)</span>, <span class="math inline">\(F(p)\)</span>, <span class="math inline">\(G(p)\)</span></td>
+<td style="text-align: left;">Epoch net delivered traffic, per-stream minimum satisfaction index, and transition-adjusted net payload</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(L_{\mathrm{idle}}\)</span></td>
+<td style="text-align: left;">Number of silence slots inserted between old and new patterns</td>
+</tr>
+</tbody>
+</table>
+<h1 id="sec:introduction">1 Introduction</h1>
+<h2 id="background-and-motivation">1.1 Background and Motivation</h2>
+<p>Regenerative LEO satellite payloads can schedule beams, channels and slots on board instead of merely relaying a ground-generated waveform. In 3GPP NTN, the large and time-varying propagation delay is handled through cell-wide timing parameters such as <span class="math inline">\(K_{\mathrm{offset}}\)</span>, <span class="math inline">\(K_1\)</span> and <span class="math inline">\(K_2\)</span>, and through terminal timing advance (TA) procedures [2, 3, 6]. At the same time, beam hopping concentrates limited payload resources on active beam positions and is a key technique for non-uniform and time-varying traffic [18, 19, 22, 20]. Recent Rel-19 work explicitly considers HD-FDD operation for reduced-capability NTN devices [4], which makes the interaction between independent DL/UL beam illumination, terminal half-duplex constraints and NR control/feedback timing a practical scheduling problem.</p>
+<p>In a multi-beam Earth-fixed grid, different beam positions experience different RTTs, and the RTT of one beam varies over the satellite pass. A single cell-wide guard band either misses local conflicts or becomes unnecessarily wide. Separately, PUSCH must have a valid preceding DCI, PDSCH must have a valid subsequent HARQ-ACK UL slot, and multiple PDSCH transmissions must share the per-slot ACK capacity. Common channels (SSB and PRACH) must coexist with unicast and control illumination in the same cycle. Finally, two steady patterns that are individually feasible can fail at the boundary when the old pattern is replaced by the new one: an old PDSCH may need an ACK in the new cycle, a new PUSCH may depend on an old DCI, and the boundary ACKs may exceed the new slot’s ACK capacity together with same-cycle ACKs.</p>
+<h2 id="sec:scope">1.2 Scope and Non-Goals</h2>
+<p>This report covers a single regenerative LEO satellite serving a fixed Earth-fixed beam-position grid. The scheduling entity uses a common satellite-side slot index, a cyclic scheduling cycle of <span class="math inline">\(T\)</span> slots, and an epoch consisting of <span class="math inline">\(N_m\)</span> repeated cycles. The inputs are ephemeris/geometry, beam-position demand and per-slot payload, terminal switching time, NR control-timing parameters, active-beam limits, interference coefficients/limits and the previous pattern. The outputs are per-cycle steady patterns (illumination, common channels, unicast data, DCI/ACK windows and ACK assignments), entry transition plans, and per-beam net-service admission results.</p>
+<p>The following are outside the scope of this report: multi-satellite cooperative scheduling, inter-satellite handover, dynamic terminal association, detailed physical-layer waveform design, measured antenna patterns, stochastic traffic queues, and hardware-in-the-loop validation. The interference and rate models are system-level abstractions intended for scheduling research; they are not claimed to be calibrated against a specific flight payload.</p>
+<h2 id="contributions">1.3 Contributions</h2>
+<p>The main contributions are:</p>
+<ol>
+<li><p><strong>Joint constraint-coupled modeling.</strong> A single beam–slot formulation couples (i) per-beam, per-epoch RTT-envelope HD-FDD guard bands, (ii) an SSB within a shared 5 ms window followed by PRACH later in the same cycle, (iii) DCI<span class="math inline">\(\to\)</span>PUSCH and PDSCH<span class="math inline">\(\to\)</span>HARQ-ACK dependencies with finite per-slot ACK capacity, (iv) pairwise hard isolation and per-active-beam cumulative interference, and (v) a per-beam net-service floor. The coupling is on the same DL/UL illumination variables, rather than a post-hoc combination of independently scheduled mechanisms.</p></li>
+<li><p><strong>Cross-pattern transition verification.</strong> Absolute-slot verification and a feasible transition plan for switching between two independently feasible cyclic patterns. The plan checks cross-boundary HD-FDD pairs, DCI anchors, shared HARQ-ACK capacity and retained traffic, and if necessary inserts cycle-aligned silence and defers affected unicast transmissions. For example, with ACK capacity one, a wrapping old ACK and a same-cycle new ACK can each be the only ACK in its own pattern at a given UL slot. At a direct splice they compete for that one slot and exceed its capacity.</p></li>
+<li><p><strong>Verifiable online algorithm.</strong> A shared-quota and dynamic exponential-barrier construction with control-anchor reuse, followed by a budgeted multi-round same-slot 1-to-<span class="math inline">\(k\)</span> exchange and an explicit admission/failure record. Independent steady verification covers C1–C9 and a separate admission check evaluates C10; incremental state and exact MILP structures (clique tightening, continuous ACK flow) are also specified.</p></li>
+<li><p><strong>Reproducible full-arc and sensitivity evaluation.</strong> A 313-beam, 125-epoch full-pass experiment with a certified airtime-relaxation upper bound, comparison against stronger baselines on representative epochs, multi-parameter sensitivity, and small 7-beam exact MILP benchmarks. All results are linked to CSV files and reproducible scripts.</p></li>
+</ol>
+<h2 id="sec:related">1.4 Related Work and Positioning</h2>
+<p>Table <a href="#tab:related">1</a> summarizes the closest lines of work. Beam-hopping studies optimize downlink illumination, power, bandwidth, beamforming/precoding, load balancing, interference avoidance, or learning/DRL policies [22, 18, 19, 20, 21, 17, 23, 24, 25, 26, 27, 28, 33, 34]; local branching and hybrid search are also used for large combinatorial schedules [50]. DVB-RCS2 implementation guidelines provide the earlier independent forward/return beam-hopping and half-duplex delay context [1]. NTN standardization and timing studies analyze TA/RTT synchronization, random access and HD-FDD operation [2, 3, 4, 5, 6, 7]; earlier NR-based beam-hopping system evaluation and half-duplex IoT HARQ / delay-aware TDD studies provide additional baselines [13, 31, 32, 35]. Common-channel and random-access studies address SSB/RO grouping and PRACH configuration under beam hopping [9, 10, 11, 8, 12, 14, 15, 38, 43]. Pattern/beam-switching studies address beam or satellite handover and dynamic hopping-plan updates [29, 30, 44, 45, 42, 46]; differentiated-service and multi-layer cooperative hopping patents are also relevant [49, 48]. The literature confirms individual mechanisms, but this report targets their slot-level coupling and the boundary verification problem that arises when patterns are updated over an orbital pass.</p>
+<div id="tab:related">
+<table>
+<caption>Table 1. Positioning relative to the closest literature and patent families.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Closest work</th>
+<th style="text-align: left;">What is already disclosed</th>
+<th style="text-align: left;">What this report additionally couples/verifies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Beam-hopping illumination, power, precoding and DRL [22, 18, 19, 20, 21, 23, 24, 25, 26, 27]</td>
+<td style="text-align: left;">Downlink illumination patterns, power/bandwidth allocation, interference-aware scheduling, multi-satellite load balancing, learning-based policies; mostly downlink-centric.</td>
+<td style="text-align: left;">Per-beam RTT-envelope HD-FDD DL/UL guard pairs, DCI<span class="math inline">\(\to\)</span>PUSCH and finite-capacity HARQ-ACK closure, same-cycle SSB–PRACH pairing, and transition-boundary verification in one slot model.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cumulative interference and fairness [16, 17, 39, 40, 41, 47]</td>
+<td style="text-align: left;">Per-slot interference sums, angle isolation, fairness/max-min objectives, closed-loop interference management.</td>
+<td style="text-align: left;">Aggregate interference is checked per active beam together with per-beam DL+UL net-service floor after transition losses; exchange searches preserve both.</td>
+</tr>
+<tr>
+<td style="text-align: left;">NTN timing, RAN access and HD-FDD [2, 3, 4, 5, 6, 7, 37, 36]</td>
+<td style="text-align: left;">Cell-wide <span class="math inline">\(K_{\mathrm{offset}}/K_1/K_2\)</span>, TA/RTT compensation, random access timing, Rel-19 HD-FDD capability, differential-delay or TA-range guard bands.</td>
+<td style="text-align: left;">Per-beam, per-epoch RTT envelope generates slot-pair constraints on independent DL/UL illumination; guard-band position is separated from cell-wide timing.</td>
+</tr>
+<tr>
+<td style="text-align: left;">SSB/PRACH and common channels [9, 10, 11, 8, 12, 14, 15, 38, 43]</td>
+<td style="text-align: left;">SSB/RO grouping, PRACH occasion configuration, common signaling placement, control-with-service workflows and BHTP signaling frames.</td>
+<td style="text-align: left;">One SSB per beam within the shared 5 ms window and one later PRACH within the same executed cycle, sharing illumination variables, interference and service floor with unicast/control.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pattern/beam switching and hopping plans [29, 30, 44, 45, 42, 46]</td>
+<td style="text-align: left;">Beam/satellite handover, scheduling frames, dynamic hopping plan calculation, satellite-side sequence/weight update, fixed/relay beam-position allocation.</td>
+<td style="text-align: left;">Absolute-slot boundary check of two separately feasible patterns; cross-boundary ACK is merged with same-cycle ACK capacity; verified silence/deferral transition plan.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The novelty claimed in this report is therefore not any single constraint (each has prior art) but the constraint-coupled formulation, the boundary-feasibility model and the verifiable online construction. Patent novelty is a separate legal question evaluated per claim and priority date; the report does not provide a legal opinion.</p>
+<h2 id="report-organization">1.5 Report Organization</h2>
+<p>Section <a href="#sec:system">2</a> defines the system and geometry model. Section <a href="#sec:formulation">3</a> gives the unified MILP formulation and problem size. Section <a href="#sec:algorithms">4</a> presents the online algorithms, correctness properties and complexity. Section <a href="#sec:reproducibility">5</a> documents the code architecture and reproducibility. Section <a href="#sec:experiments">6</a> defines the experimental methodology and reports the results. Section <a href="#sec:deployment">7</a> summarizes the physical parameter rationale and deployment considerations. Section <a href="#sec:limitations">8</a> states limitations, deployment boundaries and future work. Section <a href="#sec:conclusion">9</a> concludes. Appendices give derivations, data dictionary and default parameters.</p>
+<h1 id="sec:system">2 System Model and Assumptions</h1>
+<h2 id="geometry-and-per-beam-rtt-envelope">2.1 Geometry and Per-Beam RTT Envelope</h2>
+<p>The Earth is modeled as a sphere of radius <span class="math inline">\(R_E=6371\)</span> km. A satellite at altitude <span class="math inline">\(H\)</span> moves on a circular orbit with speed <span class="math inline">\(v=\sqrt{\mu_E/(R_E+H)}\)</span>. For a beam position <span class="math inline">\(b\)</span> with ECEF center <span class="math inline">\(\mathbf{e}_b\)</span> and beam radius <span class="math inline">\(R_b\)</span>, the slant range from a satellite position <span class="math inline">\(\mathbf{s}\)</span> to a ground point at geocentric angle <span class="math inline">\(\psi\)</span> is <span class="math display">\[d(\psi)=\sqrt{R_E^2+(R_E+H)^2-2R_E(R_E+H)\cos\psi}.
+\tag{1}\]</span> The elevation angle <span class="math inline">\(\theta\)</span> and geocentric angle <span class="math inline">\(\psi\)</span> satisfy the exact spherical-Earth relation <span class="math display">\[\psi(\theta)=\arccos\!\left(\frac{R_E}{R_E+H}\cos\theta\right)-\theta .
+\tag{2}\]</span> For a beam position over an epoch <span class="math inline">\([t_0,t_0+T_{\mathrm{ep}}]\)</span>, the model evaluates the endpoints and the stationary points of the satellite–beam dot product and adds the beam radius margin <span class="math inline">\(\pm R_b/R_E\)</span> to obtain the minimum and maximum RTT: <span class="math display">\[r_b^-=\min_{\psi\in[\psi_{\min},\psi_{\max}]} \frac{2d\!\left(\max(0,\psi-R_b/R_E)\right)}{c},\qquad
+  r_b^+=\max_{\psi\in[\psi_{\min},\psi_{\max}]} \frac{2d\!\left(\min(\pi,\psi+R_b/R_E)\right)}{c},
+\tag{3}\]</span> where <span class="math inline">\(c=299.792458\)</span> km/ms. The minimum and maximum elevations over the epoch are checked against the service elevation <span class="math inline">\(\theta_{\min}\)</span>; a beam position is serviceable only if its entire footprint remains above <span class="math inline">\(\theta_{\min}\)</span> (or partial coverage is explicitly enabled).</p>
+<h2 id="hd-fdd-guard-band">2.2 HD-FDD Guard Band</h2>
+<p>Let <span class="math inline">\(T_s\)</span> be the slot duration and <span class="math inline">\(T_{\mathrm{sw}}\)</span> the terminal switching guard time. On the satellite-side timeline, a DL slot <span class="math inline">\(t\)</span> and a UL slot <span class="math inline">\(s\)</span> of the same beam position <span class="math inline">\(b\)</span> cannot both be active when their offset falls inside the RTT uncertainty interval. The forbidden offset set is <span class="math display">\[{\mathcal{G}}_b=\left\{\delta\in\mathbb{Z}:\; \left\lfloor\frac{r_b^- - T_{\mathrm{sw}}}{T_s}\right\rfloor \le \delta \le \left\lceil\frac{r_b^+ + T_{\mathrm{sw}}}{T_s}\right\rceil \right\}.
+\tag{4}\]</span> For cyclic patterns of length <span class="math inline">\(T\)</span>, the guard condition is <span class="math inline">\((s-t)\bmod T\notin{\mathcal{G}}_b\)</span> whenever <span class="math inline">\(x^{{\mathrm{DL}}}_{b,t}=x^{{\mathrm{UL}}}_{b,s}=1\)</span>. For non-cyclic check, the offset is interpreted as <span class="math inline">\(s-t\)</span> without modulo. The cell-wide NR timing parameter <span class="math inline">\({K_{\mathrm{offset}}}\)</span> is configured separately; the guard set above is computed per beam position and per epoch, so that the position of the guard band is not forced to be identical across a cell.</p>
+<h2 id="nr-ntn-timing-windows">2.3 NR NTN Timing Windows</h2>
+<p>For a configured subcarrier spacing, the cell-wide offset and valid <span class="math inline">\(K_1\)</span>/<span class="math inline">\(K_2\)</span> candidates define the DCI and ACK windows: <span class="math display">\[\begin{aligned}
+  {\mathcal{W}^{\mathrm{dci}}}(s) &amp;= \{(s-{K_{\mathrm{offset}}}-k_2)\bmod T:\; k_2\in\mathcal{K}_2\}, \qquad\text{(5)} \\
+  {\mathcal{W}^{\mathrm{ack}}}(t) &amp;= \{(t+{K_{\mathrm{offset}}}+k_1)\bmod T:\; k_1\in\mathcal{K}_1\}, \qquad\text{(6)}
+\end{aligned}\]</span> where <span class="math inline">\(\mathcal{K}_1\)</span> and <span class="math inline">\(\mathcal{K}_2\)</span> are filtered by the minimum processing-time condition <span class="math display">\[{K_{\mathrm{offset}}} + k \ge \left\lceil \frac{r_{\max}^{\mathrm{cell}}+\max(T_{\mathrm{proc}},T_{\mathrm{sw}})}{T_s}\right\rceil+1 .
+\tag{7}\]</span> A PUSCH at <span class="math inline">\((b,s)\)</span> requires at least one active DL slot in <span class="math inline">\({\mathcal{W}^{\mathrm{dci}}}(s)\)</span>; a PDSCH at <span class="math inline">\((b,t)\)</span> requires a matching active UL slot in <span class="math inline">\({\mathcal{W}^{\mathrm{ack}}}(t)\)</span> with ACK capacity not exceeded. The timing model draws on TS 38.213 clause 9.2.3 for HARQ-ACK reporting and TS 38.214 clauses 6.1.2.1 and 6.4 for PUSCH allocation and preparation [2, 3]. The discrete sets, processing margins and slot-level filter are study assumptions. The default simulation configuration has <span class="math inline">\(T=160\)</span> slots (20 ms at 120 kHz), <span class="math inline">\({K_{\mathrm{offset}}}=64\)</span> slots, <span class="math inline">\(|\mathcal{K}_1^{\mathrm{valid}}|=8\)</span> and <span class="math inline">\(|\mathcal{K}_2^{\mathrm{valid}}|=16\)</span>, giving 1,280 ACK pairs and 2,560 DCI pairs per beam.</p>
+<h2 id="common-channels-ssb-and-prach">2.4 Common Channels: SSB and PRACH</h2>
+<p>Each serviceable beam position has one common DL slot (SSB/SIB) and one common UL slot (PRACH) per executed pattern cycle. All SSBs lie in the shared SSB window <span class="math inline">\([0,W_{\mathrm{SSB}})\)</span> of the cycle, where <span class="math inline">\(W_{\mathrm{SSB}}=5\)</span> ms (40 slots at 120 kHz) by default. A paired PRACH at slot <span class="math inline">\(s\)</span> and SSB at slot <span class="math inline">\(t\)</span> must satisfy <span class="math display">\[s-t \ge 1+\left\lceil\frac{r_b^+ + \max(T_{\mathrm{prep}},T_{\mathrm{sw}})}{T_s}\right\rceil ,
+\tag{8}\]</span> where <span class="math inline">\(T_{\mathrm{prep}}\)</span> is the terminal preparation time. Only the SSB must fit in the first 40 slots. In the zenith epoch, 282 of 313 beams have a minimum SSB-to-PRACH separation of at least 40 slots. The allowed candidate set can be intersected with the configured SSB candidate positions and PRACH occasions. The common slots share illumination variables, beam budgets, guard-band constraints, interference constraints and service accounting with unicast and pure control.</p>
+<h4 id="control-resources-within-an-illuminated-slot.">Control resources within an illuminated slot.</h4>
+<p>Each DL illumination reserves control resources for DCI, including during SSB or PDSCH. Each UL illumination reserves a separate feedback resource of capacity <span class="math inline">\({C_{\mathrm{ACK}}}\)</span>, including during PRACH or PUSCH. C3 excludes simultaneous common and unicast payloads. C5 and C6 use the reserved control resources independently. The payload efficiencies below are fixed net factors, with no additional per-ACK deduction. This simplifying assumption avoids a symbol-level resource map and optimistic results are possible if control resources compete for payload bandwidth.</p>
+<p>As a diagnostic, in the DL-first zenith incumbent (epoch 62, construction seed 104), 380 of 4,301 ACK assignments share a beam-slot with PRACH and 3,607 share one with PUSCH. For 41 PUSCHs every available DCI anchor carries an SSB. A deployment without these reserved resources must mask unavailable control slots, reduce the effective rates as appropriate and repeat the feasibility and throughput tests.</p>
+<h2 id="rate-and-interference-model">2.5 Rate and Interference Model</h2>
+<p>The per-slot payload rate <span class="math inline">\(R_b^d\)</span> is a normalized Shannon-style link-budget model: <span class="math display">\[R_b^d = B_{\mathrm{ch}} T_s \eta_d \log_2\!\left(1+\mathrm{SNR}_0^d\left(\frac{d_{\mathrm{ref}}}{d_b}\right)^2\max(0.25,\cos^{1.2}\alpha_b)\right),
+\tag{9}\]</span> where <span class="math inline">\(B_{\mathrm{ch}}=100\)</span> MHz, <span class="math inline">\(\eta_{{\mathrm{DL}}}=0.80\)</span>, <span class="math inline">\(\eta_{{\mathrm{UL}}}=0.72\)</span>, <span class="math inline">\(d_{\mathrm{ref}}=600\)</span> km and <span class="math inline">\(\alpha_b\)</span> is the off-nadir angle. The calculation uses midpoint geometry, linear nadir SNRs of 18 for DL and 10 for UL, and a floor of 0.25 on the scan factor. This model is used only to generate comparable scheduling rates and is not claimed to represent a calibrated flight link budget.</p>
+<p>Co-channel interference is represented by nonnegative normalized coefficients <span class="math inline">\(a^d_{b,j}\)</span> (interference from active beam <span class="math inline">\(j\)</span> to victim beam <span class="math inline">\(b\)</span> in direction <span class="math inline">\(d\)</span>). A hard-isolation graph adds pairwise conflicts: if <span class="math inline">\((i,j)\in\mathcal{E}\)</span> then <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> cannot be active in the same direction and slot. For the remaining compatible beams, when victim <span class="math inline">\(b\)</span> is active its cumulative leakage must satisfy <span class="math display">\[\sum_{j\neq b} a^d_{b,j} x^d_{j,t} \le {I_{\max}}^d .
+\tag{10}\]</span> In the default geometry, <span class="math inline">\({I_{\max}}^{{\mathrm{DL}}}={I_{\max}}^{{\mathrm{UL}}}=0.25\)</span>, the hard-isolation angle is <span class="math inline">\(\gamma_{\min}=6.5^\circ\)</span>, and the normalized leakage is derived from a lower bound on the minimum satellite-view separation angle <span class="math inline">\(\underline{\gamma}_{b,j}\)</span> between co-channel compatible beams <span class="math inline">\((b,j)\notin\mathcal{E}\)</span> over the epoch envelope (with reference leakage <span class="math inline">\(\alpha_{\mathrm{ref}}=0.16\)</span> at <span class="math inline">\(\gamma_{\min}\)</span>): <span class="math display">\[a^{{\mathrm{DL}}}_{b,j}=\alpha_{\mathrm{ref}}\left(\frac{\gamma_{\min}}{\max(\underline{\gamma}_{b,j},\gamma_{\min})}\right)^2,\qquad
+  a^{{\mathrm{UL}}}_{b,j}=a^{{\mathrm{DL}}}_{b,j}\left(\frac{r_b^+}{r_j^-}\right)^2 .
+\tag{11}\]</span> The implementation samples five equally spaced instants and subtracts <span class="math inline">\((2v/H)T_{\mathrm{ep}}/8\)</span> radians from the smallest sampled separation. The asymmetric uplink ratio <span class="math inline">\((r_b^+/r_j^-)^2\)</span> captures the worst-case near–far slant-range imbalance between a far victim beam <span class="math inline">\(b\)</span> and a nearer interfering beam <span class="math inline">\(j\)</span>, which makes uplink cumulative interference slightly tighter than downlink concurrency.</p>
+<h2 id="cyclic-pattern-epoch-and-transition-timeline">2.6 Cyclic Pattern, Epoch and Transition Timeline</h2>
+<p>One scheduling epoch contains <span class="math inline">\(N_m\)</span> repeated cycles, each of length <span class="math inline">\(T\)</span> slots. The steady pattern is cyclic: slot indices are modulo <span class="math inline">\(T\)</span>, and beam positions are identified by fixed geographic grid IDs. A pattern transition from an old steady pattern to a new steady pattern is evaluated on one absolute slot timeline. If an old PDSCH in the last old cycle has an ACK in the new cycle, or a new PUSCH depends on an old DCI, the transition must verify these boundary dependencies. A transition plan may preserve the old last cycle and new first cycle with modified data occupancy, insert a silence interval <span class="math inline">\(L_{\mathrm{idle}}\)</span> (usually aligned to one or more full cycles), and then continue with the new steady pattern.</p>
+<h2 id="key-modeling-assumptions">2.7 Key Modeling Assumptions</h2>
+<ol>
+<li><p>Beam positions are Earth-fixed grid cells; satellite beam pointing can switch among them on a slot boundary.</p></li>
+<li><p>Satellite DL and UL use independent beam control and are not jointly limited by a single RF chain; however, the terminal is HD-FDD, which creates the per-beam guard-band constraint.</p></li>
+<li><p>The cell-wide NR timing configuration (<span class="math inline">\({K_{\mathrm{offset}}}\)</span>, valid <span class="math inline">\(K_1\)</span>, valid <span class="math inline">\(K_2\)</span>) is fixed over the scheduling window, while per-beam RTT envelopes and guard bands are refreshed per epoch.</p></li>
+<li><p>A PDCCH CCE-capacity limit is not modeled separately; the DCI existence condition assumes sufficient PDCCH resources, with an optional extension for a per-slot DCI capacity.</p></li>
+<li><p>Traffic demand is a per-cycle, per-beam, per-direction target in kbit held fixed during an epoch; queue dynamics and stochastic arrivals are outside the present model.</p></li>
+<li><p>The interference coefficients and rate model are deterministic geometry-based abstractions; uncertainty in ephemeris, leakage or link budget is treated in Section <a href="#sec:limitations">8</a>.</p></li>
+</ol>
+<h1 id="sec:formulation">3 Unified Mathematical Formulation</h1>
+<h2 id="sets-parameters-and-decision-variables">3.1 Sets, Parameters and Decision Variables</h2>
+<p>Let <span class="math inline">\(\mathcal{B}=\{1,\ldots,B\}\)</span>, <span class="math inline">\(\mathcal{T}=\{0,\ldots,T-1\}\)</span>, and direction <span class="math inline">\(d\in\{{\mathrm{DL}},{\mathrm{UL}}\}\)</span>. For each beam <span class="math inline">\(b\)</span> and direction <span class="math inline">\(d\)</span>, <span class="math inline">\(D_b^d\)</span> is demand (kbit per cycle), <span class="math inline">\(R_b^d\)</span> is per-slot payload (kbit/slot), and <span class="math inline">\(w_b^d\)</span> is the service weight. Let <span class="math inline">\({M_{\mathrm{DL}}},{M_{\mathrm{UL}}}\)</span> be active-beam limits, <span class="math inline">\({C_{\mathrm{ACK}}}\)</span> the per-beam per-UL-slot ACK capacity, and <span class="math inline">\(\rho\)</span> the minimum per-beam DL+UL net-service ratio.</p>
+<p>The binary decision variables are</p>
+<ul>
+<li><p><span class="math inline">\(x^{{\mathrm{DL}}}_{b,t},x^{{\mathrm{UL}}}_{b,s}\in\{0,1\}\)</span>: DL/UL beam illumination;</p></li>
+<li><p><span class="math inline">\(c^{{\mathrm{DL}}}_{b,t},c^{{\mathrm{UL}}}_{b,s}\in\{0,1\}\)</span>: common-channel occupancy (SSB/SIB and PRACH);</p></li>
+<li><p><span class="math inline">\(p_{b,t}\in\{0,1\}\)</span>: PDSCH unicast data (denoted <code>d_pdsch</code> in code);</p></li>
+<li><p><span class="math inline">\(u_{b,s}\in\{0,1\}\)</span>: PUSCH unicast data.</p></li>
+</ul>
+<p>Continuous variables are <span class="math inline">\(q_b^d\ge 0\)</span> (served traffic per cycle), fairness auxiliary variables <span class="math inline">\(f_b^d\ge 0\)</span>, and ACK flow variables <span class="math inline">\(z_{b,t,s}\in[0,1]\)</span> for <span class="math inline">\(s\in{\mathcal{W}^{\mathrm{ack}}}(t)\)</span> when <span class="math inline">\({C_{\mathrm{ACK}}}\)</span> is finite. The full MILP has <span class="math inline">\(6BT\)</span> binary variables, <span class="math inline">\(2B\)</span> served-traffic variables, <span class="math inline">\(2B\)</span> fairness variables, and <span class="math inline">\(B\sum_t|{\mathcal{W}^{\mathrm{ack}}}(t)|\)</span> ACK-flow variables (plus one scalar variable <span class="math inline">\(\eta\)</span> only in the optional max–min mode). For <span class="math inline">\(B=313\)</span>, <span class="math inline">\(T=160\)</span>, <span class="math inline">\(|{\mathcal{W}^{\mathrm{ack}}}(t)|=8\)</span>, this gives 300,480 binary variables, 1,252 <span class="math inline">\(q\)</span>/<span class="math inline">\(f\)</span> variables and 400,640 ACK-flow variables (702,372 variables in total; 702,373 in max–min mode).</p>
+<h2 id="constraints">3.2 Constraints</h2>
+<h4 id="c1-active-beam-limits.">(C1) Active-beam limits.</h4>
+<p><span class="math display">\[\sum_{b=1}^{B} x^{{\mathrm{DL}}}_{b,t}\le {M_{\mathrm{DL}}},\qquad \sum_{b=1}^{B} x^{{\mathrm{UL}}}_{b,t}\le {M_{\mathrm{UL}}},\qquad \forall t.
+\tag{12}\]</span></p>
+<h4 id="c2-pairwise-co-channel-isolation.">(C2) Pairwise co-channel isolation.</h4>
+<p>For every edge <span class="math inline">\((i,j)\in\mathcal{E}\)</span>, <span class="math display">\[x^d_{i,t}+x^d_{j,t}\le 1,\qquad \forall t,\; d\in\{{\mathrm{DL}},{\mathrm{UL}}\}.
+\tag{13}\]</span> In the MILP, <span class="math inline">\(\sum_{b\in\mathcal{C}}x^d_{b,t}\le 1\)</span> for each maximal clique <span class="math inline">\(\mathcal{C}\)</span> tightens the relaxation. Every edge belongs to at least one such clique.</p>
+<h4 id="c3-commonunicastcontrol-coupling.">(C3) Common/unicast/control coupling.</h4>
+<p><span class="math display">\[c^{{\mathrm{DL}}}_{b,t}+p_{b,t}\le x^{{\mathrm{DL}}}_{b,t},\qquad c^{{\mathrm{UL}}}_{b,s}+u_{b,s}\le x^{{\mathrm{UL}}}_{b,s},\qquad \forall b,t,s.
+\tag{14}\]</span> Common channels and unicast data are mutually exclusive in the same beam, direction and slot in this implementation; pure control illumination is allowed when <span class="math inline">\(x=1\)</span> and both common and data are zero.</p>
+<h4 id="c4-hd-fdd-guard-band.">(C4) HD-FDD guard band.</h4>
+<p>For every beam <span class="math inline">\(b\)</span>, DL slot <span class="math inline">\(t\)</span> and <span class="math inline">\(\delta\in{\mathcal{G}}_b\)</span>, the forbidden UL slot is <span class="math inline">\(s=(t+\delta)\bmod T\)</span> (cyclic) or <span class="math inline">\(s=t+\delta\)</span> within <span class="math inline">\([0,T)\)</span> (non-cyclic): <span class="math display">\[x^{{\mathrm{DL}}}_{b,t}+x^{{\mathrm{UL}}}_{b,s}\le 1 .
+\tag{15}\]</span> Equivalently, no pair <span class="math inline">\((t,s)\)</span> with <span class="math inline">\((s-t)\bmod T\in{\mathcal{G}}_b\)</span> may be simultaneously illuminated.</p>
+<h4 id="c5-dcitopusch-closure.">(C5) DCI<span class="math inline">\(\to\)</span>PUSCH closure.</h4>
+<p>For every beam <span class="math inline">\(b\)</span> and UL slot <span class="math inline">\(s\)</span>, <span class="math display">\[u_{b,s}\le \sum_{t\in{\mathcal{W}^{\mathrm{dci}}}(s)}x^{{\mathrm{DL}}}_{b,t},
+\tag{16}\]</span> with <span class="math inline">\(u_{b,s}=0\)</span> if <span class="math inline">\({\mathcal{W}^{\mathrm{dci}}}(s)=\varnothing\)</span>. This models the existence of a valid DL control anchor; an optional extension can add a per-slot DCI capacity if PDCCH CCEs are limited.</p>
+<h4 id="c6-pdschtoharq-ack-matching-and-capacity.">(C6) PDSCH<span class="math inline">\(\to\)</span>HARQ-ACK matching and capacity.</h4>
+<p>When <span class="math inline">\({C_{\mathrm{ACK}}}\)</span> is finite, introduce <span class="math inline">\(z_{b,t,s}\in[0,1]\)</span> for every <span class="math inline">\(s\in{\mathcal{W}^{\mathrm{ack}}}(t)\)</span>: <span class="math display">\[\begin{aligned}
+  \sum_{s\in{\mathcal{W}^{\mathrm{ack}}}(t)} z_{b,t,s} &amp;= p_{b,t}, \qquad \forall b,t, \qquad\text{(17)} \\
+  \sum_{t:\,s\in{\mathcal{W}^{\mathrm{ack}}}(t)} z_{b,t,s} &amp;\le {C_{\mathrm{ACK}}}\, x^{{\mathrm{UL}}}_{b,s}, \qquad \forall b,s. \qquad\text{(18)}
+\end{aligned}\]</span> The constraint matrix of (17)–(18) is a bipartite network-flow incidence matrix (for fixed binary <span class="math inline">\(p,x^{{\mathrm{UL}}}\)</span>), so the continuous <span class="math inline">\(z\)</span> variables attain integral values at vertices; the formulation is exact without declaring <span class="math inline">\(z\)</span> binary. In the compact unlimited mode (<span class="math inline">\({C_{\mathrm{ACK}}}\)</span> unlimited), (17)–(18) are replaced by <span class="math inline">\(p_{b,t}\le \sum_{s\in{\mathcal{W}^{\mathrm{ack}}}(t)}x^{{\mathrm{UL}}}_{b,s}\)</span>.</p>
+<h4 id="c7-served-traffic.">(C7) Served traffic.</h4>
+<p><span class="math display">\[0\le q_b^d\le D_b^d,\qquad q_b^d\le R_b^d\sum_{t}\text{data}^d_{b,t},
+\tag{19}\]</span> where <span class="math inline">\(\text{data}^{{\mathrm{DL}}}_{b,t}=p_{b,t}\)</span> and <span class="math inline">\(\text{data}^{{\mathrm{UL}}}_{b,t}=u_{b,t}\)</span>.</p>
+<h4 id="c8-common-channel-counts-and-pairing.">(C8) Common-channel counts and pairing.</h4>
+<p><span class="math display">\[\sum_t c^{{\mathrm{DL}}}_{b,t}=n_{\mathrm{DL}}^{\mathrm{com}},\qquad
+  \sum_s c^{{\mathrm{UL}}}_{b,s}=n_{\mathrm{UL}}^{\mathrm{com}},\qquad \forall b.
+\tag{20}\]</span> With paired common channels (<span class="math inline">\(n_{\mathrm{DL}}^{\mathrm{com}}=n_{\mathrm{UL}}^{\mathrm{com}}=1\)</span>): <span class="math display">\[c^{{\mathrm{DL}}}_{b,t}=0\ \text{for }t\ge W_{\mathrm{SSB}},\qquad
+  c^{{\mathrm{UL}}}_{b,s}\le \sum_{t\in\mathcal{P}_b(s)}c^{{\mathrm{DL}}}_{b,t},
+\tag{21}\]</span> where <span class="math inline">\(\mathcal{P}_b(s)=\{0,\ldots,\min(W_{\mathrm{SSB}},s-d_b^{\mathrm{PRACH}}+1)-1\}\)</span> is the set of SSB candidates satisfying (8). All common-slot illumination is still subject to C1–C4 and C9.</p>
+<h4 id="c9-cumulative-interference-limit.">(C9) Cumulative interference limit.</h4>
+<p>For every direction <span class="math inline">\(d\)</span>, active beam <span class="math inline">\(b\)</span> and slot <span class="math inline">\(t\)</span>: <span class="math display">\[x^d_{b,t}=1\;\Longrightarrow\;\sum_{j\neq b}a^d_{b,j}x^d_{j,t}\le {I_{\max}}^d .
+\tag{22}\]</span> In the MILP, let <span class="math inline">\(S_b^d\ge 0\)</span> be a valid upper bound on the maximum excess leakage when <span class="math inline">\(b\)</span> is inactive (for example, the sum of the <span class="math inline">\({M_{\mathrm{DL}}}\)</span> or <span class="math inline">\({M_{\mathrm{UL}}}\)</span> largest compatible coefficients minus <span class="math inline">\({I_{\max}}^d\)</span>). Then (22) is linearized as <span class="math display">\[\sum_{j\neq b}a^d_{b,j}x^d_{j,t}+S_b^d x^d_{b,t}\le {I_{\max}}^d+S_b^d,\qquad \forall b,t.
+\tag{23}\]</span> When <span class="math inline">\(x_{b,t}^d=1\)</span>, (23) reduces to the required cumulative limit; when <span class="math inline">\(x_{b,t}^d=0\)</span>, it is a valid relaxation. The implementation also removes hard-isolation neighbors from the sum and omits rows whose maximum possible leakage is already below the limit.</p>
+<h4 id="c10-per-beam-minimum-net-service.">(C10) Per-beam minimum net service.</h4>
+<p>For the steady pattern: <span class="math display">\[q_b^{{\mathrm{DL}}}+q_b^{{\mathrm{UL}}}\ge \rho\left(D_b^{{\mathrm{DL}}}+D_b^{{\mathrm{UL}}}\right),\qquad \forall b.
+\tag{24}\]</span> Let <span class="math inline">\(Q_{b,d}\)</span> denote total kbit delivered over the epoch, including the actual first and last retained cycles. The epoch admission rule is <span class="math display">\[Q_{b,{\mathrm{DL}}}+Q_{b,{\mathrm{UL}}}\ge \rho N_m (D_b^{{\mathrm{DL}}}+D_b^{{\mathrm{UL}}}) \qquad \forall b.
+\tag{25}\]</span> All <span class="math inline">\(N_m\)</span> nominal cycles contribute demand, including silent cycles. The steady verifier can check the one-cycle floor. The online runner separately projects service using the actual entry and conservative exit drain, then records realized service after the next transition is known.</p>
+<h2 id="objective-and-fairness-linearization">3.3 Objective and Fairness Linearization</h2>
+<p>The general objective is <span class="math display">\[\max\; \sum_{b,d} w_b^d q_b^d + \beta_{\mathrm{fair}}\sum_{b,d}\Phi\!\left(\frac{q_b^d}{D_b^d}\right) - \lambda_{\mathrm{energy}}\sum_{b,t,d}x^d_{b,t},
+\tag{26}\]</span> where <span class="math inline">\(\Phi(r)=\sum_{\tau\in\{0.25,0.50,0.75\}}\min(r,\tau)\)</span> is the capped fairness credit for positive demand (zero for streams without demand), <span class="math inline">\(\beta_{\mathrm{fair}}\)</span> is the fairness coefficient from the weighted-demand normalization, and <span class="math inline">\(\lambda_{\mathrm{energy}}\)</span> is a small illumination penalty. The online comparison uses unweighted net payload after the admission check. The penalty belongs to the general objective and is zero in the exact throughput benchmark. In the hard-service-floor mode used by the final algorithm, <span class="math inline">\(\beta_{\mathrm{fair}}=0\)</span> and the floor C10 is enforced directly. The concave function <span class="math inline">\(\Phi\)</span> is linearized exactly by hypograph variables <span class="math inline">\(f_b^d\le \Phi(r_b^d)\)</span>, using the four upper-bound lines <span class="math inline">\(f\le 3r\)</span>, <span class="math inline">\(f\le 2r+0.25\)</span>, <span class="math inline">\(f\le r+0.75\)</span>, and <span class="math inline">\(f\le 1.5\)</span>.</p>
+<h2 id="cross-pattern-transition-constraints">3.4 Cross-Pattern Transition Constraints</h2>
+<p>Let <span class="math inline">\(P^{\mathrm{old}}\)</span> and <span class="math inline">\(P^{\mathrm{new}}\)</span> be two cyclic steady patterns, with old ID <span class="math inline">\(i\)</span> and new ID <span class="math inline">\(j\)</span> for the same beam position. Let <span class="math inline">\({\mathcal{G}}_b^{\mathrm{old}},{\mathcal{G}}_b^{\mathrm{new}}\)</span> be their guard sets and let <span class="math inline">\({\mathcal{G}}_b^{\cup}\)</span> be the combined envelope on the boundary (in the implementation, the range from <span class="math inline">\(\min(\delta^-_{\mathrm{old}},\delta^-_{\mathrm{new}})\)</span> to <span class="math inline">\(\max(\delta^+_{\mathrm{old}},\delta^+_{\mathrm{new}})\)</span>). Let <span class="math inline">\(L_{\mathrm{idle}}\ge 0\)</span> be the inserted silence length, normally aligned to a multiple of <span class="math inline">\(T\)</span> when full-cycle silence is used.</p>
+<h4 id="absolute-timeline-guard-check.">Absolute timeline guard check.</h4>
+<p>Map the old last cycle to absolute slots <span class="math inline">\([-T,-1]\)</span> (slot index <span class="math inline">\(t_{\mathrm{old}}\in[0,T-1]\)</span> maps to <span class="math inline">\(t_{\mathrm{old}}-T\)</span>) and the new first cycle to <span class="math inline">\([L_{\mathrm{idle}},L_{\mathrm{idle}}+T-1]\)</span> (slot index <span class="math inline">\(s_{\mathrm{new}}\in[0,T-1]\)</span> maps to <span class="math inline">\(L_{\mathrm{idle}}+s_{\mathrm{new}}\)</span>). On this non-cyclic absolute timeline, every cross-boundary opposite-direction active pair for beam <span class="math inline">\(b\)</span> must avoid the combined guard envelope <span class="math inline">\({\mathcal{G}}_b^{\cup}\)</span>: <span class="math display">\[\begin{aligned}
+  x^{{\mathrm{DL}},\mathrm{old}}_{b,t_{\mathrm{old}}}=x^{{\mathrm{UL}},\mathrm{new}}_{b,s_{\mathrm{new}}}=1
+  &amp;\;\Longrightarrow\; L_{\mathrm{idle}}+T+s_{\mathrm{new}}-t_{\mathrm{old}}\notin{\mathcal{G}}_b^{\cup}, \qquad\text{(27)} \\
+  x^{{\mathrm{UL}},\mathrm{old}}_{b,s_{\mathrm{old}}}=x^{{\mathrm{DL}},\mathrm{new}}_{b,t_{\mathrm{new}}}=1
+  &amp;\;\Longrightarrow\; (s_{\mathrm{old}}-T)-(L_{\mathrm{idle}}+t_{\mathrm{new}})\notin{\mathcal{G}}_b^{\cup}. \qquad\text{(28)}
+\end{aligned}\]</span> Because <span class="math inline">\(|\delta|&lt;T\)</span> for every <span class="math inline">\(\delta\in{\mathcal{G}}_b^{\cup}\)</span>, an offset <span class="math inline">\(\delta&gt;0\)</span> spans the boundary at exactly <span class="math inline">\(\max(0,\delta-L_{\mathrm{idle}})\)</span> positions (<span class="math inline">\(t_{\mathrm{old}}\in[T-\delta+L_{\mathrm{idle}},T-1]\)</span> paired with <span class="math inline">\(s_{\mathrm{new}}=t_{\mathrm{old}}-T+\delta-L_{\mathrm{idle}}\)</span>), and symmetrically for <span class="math inline">\(\delta&lt;0\)</span>. The implementation counts collisions directly over these boundary overlap slices, which is exact for (27)–(28).</p>
+<h4 id="cross-boundary-dci-check.">Cross-boundary DCI check.</h4>
+<p>For every retained new PUSCH <span class="math inline">\((b,s)\)</span> in the new first cycle, there must be either a new same-cycle DL anchor <span class="math inline">\(t&lt;s\)</span> with <span class="math inline">\(x^{{\mathrm{DL}},\mathrm{new}}_{b,t}=1\)</span> and <span class="math inline">\(t\in{\mathcal{W}^{\mathrm{dci}}}(s)\)</span>, or an old DL slot in the previous old cycle at slot index <span class="math inline">\(t+L_{\mathrm{idle}}\in[0,T)\)</span> with <span class="math inline">\(x^{{\mathrm{DL}},\mathrm{old}}_{b,t+L_{\mathrm{idle}}}=1\)</span> that is valid for the new window. In symbols, define the available anchor set <span class="math display">\[\begin{aligned}
+  \mathcal{D}_b^{\mathrm{avail}}(s)
+  &amp;= \{t\in{\mathcal{W}^{\mathrm{dci}}}(s): t&lt;s,\ x^{{\mathrm{DL}},\mathrm{new}}_{b,t}=1\} \\
+  &amp;\quad \cup \{t\in{\mathcal{W}^{\mathrm{dci}}}(s): t\ge s,\ t+L_{\mathrm{idle}}&lt;T,\ x^{{\mathrm{DL}},\mathrm{old}}_{b,t+L_{\mathrm{idle}}}=1\}. \qquad\text{(29)}
+\end{aligned}\]</span> A retained new PUSCH requires <span class="math inline">\(\mathcal{D}_b^{\mathrm{avail}}(s)\neq\varnothing\)</span>.</p>
+<h4 id="cross-boundary-harq-ack-capacity-check.">Cross-boundary HARQ-ACK capacity check.</h4>
+<p>Let <span class="math inline">\(a^{\mathrm{old}}_b(t)\)</span> be the selected ACK UL slot for an old PDSCH at old slot <span class="math inline">\(t\)</span>; let <span class="math inline">\(a^{\mathrm{new}}_b(t)\)</span> be the selected ACK slot for a new PDSCH. For old PDSCHs whose ACK wraps into the new first period (<span class="math inline">\(s&lt;t\)</span> in cyclic indexing), the ACK must fall in the new first cycle at slot <span class="math inline">\(s-L_{\mathrm{idle}}\)</span> (if <span class="math inline">\(s\ge L_{\mathrm{idle}}\)</span>) and that slot must be active in <span class="math inline">\(x^{{\mathrm{UL}},\mathrm{new}}_b\)</span>. For each new UL slot <span class="math inline">\(s&#39;\)</span>, the merged ACK load is <span class="math display">\[\ell_{b,s&#39;}=\sum_{\substack{t:\ a^{\mathrm{new}}_b(t)=s&#39;\\t&lt;s&#39;}} p^{\mathrm{new}}_{b,t}
+  +\sum_{\substack{t:\ a^{\mathrm{old}}_b(t)=s&#39;+L_{\mathrm{idle}}\\t&gt;s&#39;+L_{\mathrm{idle}}}} p^{\mathrm{old}}_{b,t}
+  \le {C_{\mathrm{ACK}}}\,x^{{\mathrm{UL}},\mathrm{new}}_{b,s&#39;} .
+\tag{30}\]</span> The old outgoing PDSCHs that cannot be drained are either served by the new first cycle or the old last cycle data is deferred.</p>
+<h4 id="verified-transition-plan.">Verified transition plan.</h4>
+<p>If the direct splice fails any of the above checks, the planner constructs a transition plan:</p>
+<ol>
+<li><p>drain old PDSCHs whose selected ACK crosses the end of the old cycle;</p></li>
+<li><p>remove new PUSCHs that lack a same-cycle preceding DCI;</p></li>
+<li><p>choose a conservative silence <span class="math inline">\(L_{\mathrm{idle}}\)</span> from the maximum absolute guard offset across shared beam positions, rounded up to the chosen alignment (for example, a full cycle);</p></li>
+<li><p>re-check the actual boundary with the same verifier; if feasible, issue the retained traffic tables and the effective time; otherwise report a transition construction failure.</p></li>
+</ol>
+<p>This is a feasible-plan construction, not an optimization of minimum silence or minimum deferred traffic; the latter remains a future extension.</p>
+<h2 id="problem-size-and-computational-complexity">3.5 Problem Size and Computational Complexity</h2>
+<p>The full coupled problem is a large combinatorial MILP. For the default 313-beam instance, <span class="math inline">\(BT=50{,}080\)</span>, <span class="math inline">\(|\mathcal{K}_1|=8\)</span>, <span class="math inline">\(|\mathcal{K}_2|=16\)</span>; Table <a href="#tab:size">2</a> summarizes the variable dimensions and the dominant constraint families. The exact MILP is intended for small/medium benchmarks and offline certificates; the online solver uses the decomposition and incremental construction described in Section <a href="#sec:algorithms">4</a>.</p>
+<div id="tab:size">
+<table>
+<caption>Table 2. Problem dimensions for the default 313-beam, 160-slot instance.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Item</th>
+<th style="text-align: left;">Formula</th>
+<th style="text-align: left;">Value/order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Binary illumination/data/common variables</td>
+<td style="text-align: left;"><span class="math inline">\(6BT\)</span></td>
+<td style="text-align: left;">300,480</td>
+</tr>
+<tr>
+<td style="text-align: left;">Served traffic and fairness variables</td>
+<td style="text-align: left;"><span class="math inline">\(4B\)</span></td>
+<td style="text-align: left;">1,252</td>
+</tr>
+<tr>
+<td style="text-align: left;">ACK-flow variables</td>
+<td style="text-align: left;"><span class="math inline">\(B\sum_t|{\mathcal{W}^{\mathrm{ack}}}(t)|\)</span></td>
+<td style="text-align: left;">400,640</td>
+</tr>
+<tr>
+<td style="text-align: left;">Total MILP variables (standard / max–min)</td>
+<td style="text-align: left;"><span class="math inline">\(6BT+4B+B\sum_t|{\mathcal{W}^{\mathrm{ack}}}(t)|\)</span> (<span class="math inline">\(+1\)</span>)</td>
+<td style="text-align: left;">702,372 (702,373 with <span class="math inline">\(\eta\)</span>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">ACK pairs per beam</td>
+<td style="text-align: left;"><span class="math inline">\(\sum_t|{\mathcal{W}^{\mathrm{ack}}}(t)|\)</span></td>
+<td style="text-align: left;">1,280</td>
+</tr>
+<tr>
+<td style="text-align: left;">DCI pairs per beam</td>
+<td style="text-align: left;"><span class="math inline">\(\sum_t|{\mathcal{W}^{\mathrm{dci}}}(t)|\)</span></td>
+<td style="text-align: left;">2,560</td>
+</tr>
+<tr>
+<td style="text-align: left;">Guard-band rows (C4)</td>
+<td style="text-align: left;"><span class="math inline">\(T\sum_b|{\mathcal{G}}_b|\)</span></td>
+<td style="text-align: left;">315,040 at zenith</td>
+</tr>
+<tr>
+<td style="text-align: left;">ACK balance and capacity rows (C6)</td>
+<td style="text-align: left;"><span class="math inline">\(2BT\)</span></td>
+<td style="text-align: left;">100,160</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1 id="sec:algorithms">4 Algorithms, Correctness Properties and Complexity</h1>
+<p>Figure <a href="#fig:flow">1</a> shows the overall method flow. The online scheduler maintains an incremental feasibility state, constructs common slots and service quotas, fills slots with a dynamic exponential barrier, optionally performs a budgeted same-slot exchange, and sends every candidate through an independent verifier and a transition planner.</p>
+<figure id="fig:flow">
+<img src="assets/images/tech_report_flow_en.png" style="width:78.0%" />
+<figcaption>Figure 1. Paired comparison. Both paths start from the same verified schedule and retain their own transition history.</figcaption>
+</figure>
+<h2 id="independent-verifier">4.1 Independent Verifier</h2>
+<p>The verifier reads six binary matrices: <span class="math inline">\(x^{{\mathrm{DL}}},x^{{\mathrm{UL}}},c^{{\mathrm{DL}}},c^{{\mathrm{UL}}},p,u\)</span>, plus an optional ACK certificate <code>ack_slots</code>. It checks:</p>
+<ol>
+<li><p>shape, binary values and finite entries;</p></li>
+<li><p>C1 per-slot active counts;</p></li>
+<li><p>C2 pairwise/clique conflicts;</p></li>
+<li><p>C3 common/unicast/illumination coupling;</p></li>
+<li><p>C4 HD-FDD guard-band conflicts;</p></li>
+<li><p>C5 DCI existence for every PUSCH;</p></li>
+<li><p>C6 ACK matching: if the certificate is valid (legal offset, active UL slot, capacity), it is accepted after independent checking; otherwise a maximum flow on the bipartite graph of active PDSCHs and active UL slots is solved; a failure is a violation;</p></li>
+<li><p>C8 common-channel counts and same-cycle SSB–PRACH pairing;</p></li>
+<li><p>C9 cumulative interference on every active beam-slot;</p></li>
+<li><p>C7 and the optional C10 per-beam minimum net service, plus objective, satisfaction, fairness, weak-beam service and peak interference metrics.</p></li>
+</ol>
+<p>The steady verifier is independent of the constructive state. Boundary checks and epoch-level service accounting follow separately.</p>
+<h2 id="incremental-feasibility-state">4.2 Incremental Feasibility State</h2>
+<p>The scheduler maintains, for each slot and direction, the active set <span class="math inline">\(S_t^d\)</span> and the load vector <span class="math inline">\(L_t^d\)</span> over all victim beams, together with neighbor counts <code>int_cnt</code>, guard-<code>forbid</code> counters, ACK load and per-beam data counts. When inserting beam <span class="math inline">\(b\)</span> in direction <span class="math inline">\(d\)</span> at slot <span class="math inline">\(t\)</span>, it checks: <span class="math display">\[|S_t^d|&lt;\text{capacity},\quad \texttt{int\_cnt}[b,t]=0,\quad \texttt{forbid}[b,t]=0,
+  \quad L_t^d[b]\le{I_{\max}}^d,
+\tag{31}\]</span> and for every active beam <span class="math inline">\(a\in S_t^d\)</span>, <span class="math display">\[L_t^d[a]+a^d_{a,b}\le{I_{\max}}^d .
+\tag{32}\]</span> Insertion updates the length-<span class="math inline">\(B\)</span> load vector by adding the interference column, with further updates for neighbors and guard offsets. The cost is <span class="math inline">\(\mathcal{O}(B+|\mathcal{N}(b)|+|{\mathcal{G}}_b|)\)</span>. Removal recomputes the sum over remaining active beams to limit numerical drift, costing up to <span class="math inline">\(\mathcal{O}(BM_d+|\mathcal{N}(b)|+|{\mathcal{G}}_b|)\)</span>. A single insertion feasibility test scans at most <span class="math inline">\(M_d\)</span> active victims.</p>
+<div class="lemma">
+<p>For any sequence of insertions and removals, the incremental state satisfies C1, C2, C4 and C9 if and only if the resulting illumination matrices pass the corresponding checks of the independent verifier, provided the initial state is feasible.</p>
+</div>
+<div class="proof">
+<p><em>Proof sketch.</em> The active count equals the column sum of <span class="math inline">\(x^d\)</span>; <code>int_cnt</code> equals the number of active hard-conflict neighbors; <code>forbid</code> equals the number of active illuminated slots whose guard offsets hit the queried slot; and <span class="math inline">\(L_t^d\)</span> is maintained as <span class="math inline">\(a^d x^d_{\cdot,t}\)</span> by adding/removing columns. The checks on <span class="math inline">\(L_t^d[b]\)</span> and on <span class="math inline">\(L_t^d[a]+a^d_{a,b}\)</span> for all active <span class="math inline">\(a\)</span> are exactly the active-victim conditions of C9. Thus the incremental predicates coincide with the matrix definitions checked by the verifier. The independent verifier call at candidate completion catches any implementation/numerical discrepancy. ◻</p>
+</div>
+<h2 id="shared-quota-and-dynamic-exponential-barrier-filling">4.3 Shared Quota and Dynamic Exponential-Barrier Filling</h2>
+<p>The construction starts from an empty state and places common SSB–PRACH pairs first. It maintains the accumulated load vector <span class="math inline">\(L^d_{t,b}\)</span> and lazily scans candidate SSB/PRACH slots in increasing order of victim load and slot occupancy. Then, for each serviceable beam, it computes a per-direction reserve cap using the epoch service ratio and a margin for the entry/exit cycles: <span class="math display">\[\widetilde{\rho}_m=\min\!\left(1,\frac{\rho N_m}{\max(1,N_m-3)}\right),\qquad
+  \kappa_b^{\mathrm{res},d}=\left\lceil \widetilde{\rho}_m D_b^d/R_b^d\right\rceil .
+\tag{33}\]</span> The quota stage first fills within the directional caps, then releases those caps for beams that still fall below their combined target. Both passes stop considering a beam once its target is reached. The residual stage removes the target test and fills remaining demand. In each pass the outer loop visits slots chronologically and the inner loop visits the two directions in the specified order. Both arms of the exchange comparison start DL-first.</p>
+<p>Inside each slot/direction, the algorithm prefers beams that are already illuminated (for example, pure control anchors), then scores unilluminated candidates with the dynamic exponential barrier <span class="math display">\[P_t^d(b)=\sum_{j\in S_t^d} e^{\beta L^d_{t,j}/I_{\max}^d}a^d_{j,b}
+  +L^d_{t,b}e^{\beta L^d_{t,b}/I_{\max}^d},\qquad
+  \mathrm{score}_t^d(b)=\frac{g_b}{\epsilon_0+P_t^d(b)},
+\tag{34}\]</span> Let <span class="math inline">\(\Delta q_b\)</span> be the marginal payload clipped to demand, <span class="math inline">\(h_b\)</span> the delivered payload so far and <span class="math inline">\(H_b=\widetilde{\rho}_m(D_b^{{\mathrm{DL}}}+D_b^{{\mathrm{UL}}})\)</span>. For eligible beams the numerator is <span class="math display">\[g_b=\begin{cases}
+\Delta q_b\max(0.05,1-h_b/H_b)^2 &amp; \text{quota passes},\\
+\Delta q_b/(1+\chi_{\mathrm{new}}) &amp; \text{residual passes}.
+\end{cases}
+\tag{35}\]</span> Here <span class="math inline">\(\chi_{\mathrm{new}}\)</span> is one if a new control anchor must be illuminated and zero otherwise. Reuse-only passes discard candidates needing a new anchor. The algorithm ranks by <span class="math inline">\(g_b\)</span> when the slot is empty. The barrier constants are <span class="math inline">\(\beta=5\)</span> and <span class="math inline">\(\epsilon_0=0.005\)</span>.</p>
+<figure class="algorithm" id="alg:fill">
+<figcaption><span class="alg-label">Algorithm 1.</span> Shared quota and dynamic barrier slot filling (one directional order)</figcaption>
+<div class="alg-body">
+<div class="alg-line" style="--indent:0"><span class="alg-num"></span><span class="alg-kw">Require:</span> scenario $sc$, reserve ratio $\widetilde{\rho}_m$, direction order $(\mathrm{first},\mathrm{second})$, candidate state $st$</div>
+<div class="alg-line" style="--indent:0"><span class="alg-num">1</span><span class="alg-text">place shared SSB–PRACH pairs with incremental C1–C4/C8/C9 checks</span></div>
+<div class="alg-line" style="--indent:0"><span class="alg-num">2</span><span class="alg-text"><span class="alg-kw">for</span> each quota or residual pass, in order do</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num">3</span><span class="alg-text"><span class="alg-kw">for</span> each slot $t$, then each direction in the pass order do</span></div>
+<div class="alg-line" style="--indent:2"><span class="alg-num">4</span><span class="alg-text">reuse already-illuminated beams with valid control anchors</span></div>
+<div class="alg-line" style="--indent:2"><span class="alg-num">5</span><span class="alg-text"><span class="alg-kw">while</span> $|S_t^d|&lt;\text{capacity}$ and unfilled candidates exist do</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">6</span><span class="alg-text">compute the stage-specific $g_b$ and score from (34)</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">7</span><span class="alg-text">select $b^*=\arg\max_b \mathrm{score}_t^d(b)$</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">8</span><span class="alg-text">find legal anchor slot (ACK for DL, DCI for UL); if absent, discard $b^*$</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">9</span><span class="alg-text">insert $(b^*,t)$, update $L_t^d$, neighbor counts, guard counters and ACK load</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">10</span><span class="alg-text">filter candidates violating C2/C9 under the updated load</span></div>
+<div class="alg-line" style="--indent:2"><span class="alg-num"></span><span class="alg-kw">end while</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num"></span><span class="alg-kw">end for</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num">11</span><span class="alg-text"><span class="alg-kw">if</span> the next pass is the final residual pass then</span></div>
+<div class="alg-line" style="--indent:2"><span class="alg-num">12</span><span class="alg-text">prune unused control</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num"></span><span class="alg-kw">end if</span></div>
+<div class="alg-line" style="--indent:0"><span class="alg-num"></span><span class="alg-kw">end for</span></div>
+<div class="alg-line" style="--indent:0"><span class="alg-num">13</span><span class="alg-text"><span class="alg-kw">return</span> completed candidate state</span></div>
+</div></figure>
+<h2 id="budgeted-same-slot-1-to-k-exchange">4.4 Budgeted Same-Slot 1-to-<span class="math inline">\(k\)</span> Exchange</h2>
+<p>Starting from the verified incumbent, the exchange search iterates over slots ordered by decreasing cumulative-interference measure (for a slot with weights, the maximum active load; otherwise active-count/capacity). For each slot and direction, at most three accepted exchanges are performed per round, and at most four donor beams are attempted per exchange. A donor must be an active data beam whose removal does not break any existing DCI/ACK dependency, and whose per-beam surplus above the service target is at least the loss caused by removing that data slot. Recipients are filtered to beams with no guard-band conflict, at most one hard-conflict neighbor, no existing illumination/common/data in the slot, a positive marginal gain, and an already illuminated legal anchor. Recipients are ranked/refilled by the dynamic barrier score using existing anchors only. The exchange is accepted only if the added payload strictly exceeds the donor loss (this includes 1-to-1, 1-to-2 and higher replacements); otherwise all added recipients are removed and the donor is restored. During the exchange passes, feasibility is maintained by the incremental state (Lemma 1); once the four rounds (or the deadline) finish, the scheduler runs final control-reuse fill and pruning and verifies the resulting candidate with the independent verifier (Algorithm <a href="#alg:exchange">2</a>).</p>
+<figure class="algorithm" id="alg:exchange">
+<figcaption><span class="alg-label">Algorithm 2.</span> Same-slot $1$-to-$k$ exchange (per budgeted epoch)</figcaption>
+<div class="alg-body">
+<div class="alg-line" style="--indent:0"><span class="alg-num"></span><span class="alg-kw">Require:</span> verified initial state $st$, service quota, deadline $t_{\mathrm{dead}}$</div>
+<div class="alg-line" style="--indent:0"><span class="alg-num">1</span><span class="alg-text">initialize $changes=0$</span></div>
+<div class="alg-line" style="--indent:0"><span class="alg-num">2</span><span class="alg-text"><span class="alg-kw">for</span> round $=1$ to $4$ do</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num">3</span><span class="alg-text">order slots by decreasing peak active interference; break if deadline reached</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num">4</span><span class="alg-text"><span class="alg-kw">for</span> each slot $t$, direction $d$ in the order do</span></div>
+<div class="alg-line" style="--indent:2"><span class="alg-num">5</span><span class="alg-text"><span class="alg-kw">for</span> up to 3 accepted exchanges do</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">6</span><span class="alg-text">candidates $R$ = feasible recipients with existing legal anchors and positive gain</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">7</span><span class="alg-text">donors $D$ = active data beams with surplus $\ge$ loss and intact DCI/ACK</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">8</span><span class="alg-text">rank $D$ by interference-release per unit loss; try at most 4 donors</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">9</span><span class="alg-text">remove donor; fill recipients in dynamic-barrier order up to $M_d$</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num">10</span><span class="alg-text"><span class="alg-kw">if</span> added payload $&gt;$ donor loss then</span></div>
+<div class="alg-line" style="--indent:4"><span class="alg-num">11</span><span class="alg-text">accept, prune unused control, $changes \gets changes+1$</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num"></span><span class="alg-kw">else</span></div>
+<div class="alg-line" style="--indent:4"><span class="alg-num">12</span><span class="alg-text">restore donor and remove added recipients</span></div>
+<div class="alg-line" style="--indent:3"><span class="alg-num"></span><span class="alg-kw">end if</span></div>
+<div class="alg-line" style="--indent:2"><span class="alg-num"></span><span class="alg-kw">end for</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num"></span><span class="alg-kw">end for</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num">13</span><span class="alg-text"><span class="alg-kw">if</span> no changes in this round then</span></div>
+<div class="alg-line" style="--indent:2"><span class="alg-num">14</span><span class="alg-text">&lt;strong&gt;break&lt;/strong&gt;</span></div>
+<div class="alg-line" style="--indent:1"><span class="alg-num"></span><span class="alg-kw">end if</span></div>
+<div class="alg-line" style="--indent:0"><span class="alg-num"></span><span class="alg-kw">end for</span></div>
+<div class="alg-line" style="--indent:0"><span class="alg-num">15</span><span class="alg-text">run final control-reuse fill, prune, and re-verify steady/transition/service floor</span></div>
+<div class="alg-line" style="--indent:0"><span class="alg-num">16</span><span class="alg-text"><span class="alg-kw">return</span> $st$ and $changes$</span></div>
+</div></figure>
+<h2 id="budgeted-online-admission">4.5 Budgeted Online Admission</h2>
+<p>The per-epoch online budget is <span class="math display">\[\Delta_m^{\mathrm{online}}=\min(1000\ \mathrm{ms},\,T_{\mathrm{ep},m}).
+\tag{36}\]</span> The clock includes geometry, construction, steady verification, entry transition and scoring. The mandatory DL-first candidate runs to completion. On admission failure the full-pass runner may try UL-first and then quota greedy if time remains. Both arms must agree on the starting matrices and ACK assignment or the comparison stops. The treatment alone attempts exchanges. Optional work reserves <span class="math inline">\(1.5\)</span> times the largest measured check cost plus 25 ms. The final decision compares admitted candidates by net payload, breaking ties by minimum service. If all fail admission, the highest minimum service is recorded for diagnosis. The limit is a target. All overruns are counted independently of admission.</p>
+<h2 id="exact-milp-benchmark-structures">4.6 Exact MILP Benchmark Structures</h2>
+<p>For small/medium instances the MILP uses:</p>
+<ul>
+<li><p>maximal-clique constraints for C2 instead of pairwise rows when cliques are available;</p></li>
+<li><p>exact continuous ACK flow (17)–(18), avoiding binary ACK variables;</p></li>
+<li><p>C9 slack rows (23) only for victims whose maximum possible leakage exceeds the limit;</p></li>
+<li><p>optional fixed-pattern bounds for neighborhood MILP and common-slot freezing;</p></li>
+<li><p>symmetry breaking for cyclic unpaired common channels (beam 0’s first common DL slot fixed to slot 0);</p></li>
+<li><p>optional max-min objective with aggregate throughput floor: maximize <span class="math inline">\(\eta\)</span> subject to <span class="math inline">\(\eta D_b^d\le q_b^d\)</span> and <span class="math inline">\(\sum_{b,d}q_b^d\ge G_{\mathrm{floor}}\)</span>.</p></li>
+</ul>
+<div class="lemma">
+<p>For fixed binary <span class="math inline">\(p_{b,t}\)</span> and <span class="math inline">\(x^{{\mathrm{UL}}}_{b,s}\)</span>, the polytope (17)–(18) has integral vertices, so an ACK assignment exists if and only if the fractional problem is feasible.</p>
+</div>
+<div class="proof">
+<p><em>Proof sketch.</em> The constraint matrix is the node-edge incidence matrix of a bipartite flow network with source-to-PDSCH capacity <span class="math inline">\(p\)</span>, PDSCH-to-ACK-slot edges of capacity 1 and ACK-slot-to-sink capacity <span class="math inline">\({C_{\mathrm{ACK}}} x^{{\mathrm{UL}}}\)</span>. Such matrices are totally unimodular; an integral right-hand side and feasibility therefore ensure the existence of an integral vertex, which yields an ACK assignment. ◻</p>
+</div>
+<h2 id="transition-planner-correctness">4.7 Transition Planner Correctness</h2>
+<p>The planner first runs the boundary checks of (27)–(30) with <span class="math inline">\(L_{\mathrm{idle}}=0\)</span>. If feasible, it returns the direct splice. Otherwise it drains old PDSCHs whose selected ACK crosses the end of the old cycle, removes new PUSCHs without a same-cycle preceding DCI, chooses <span class="math inline">\(L_{\mathrm{idle}}\)</span> at least the maximum absolute guard offset rounded up to the chosen alignment, and re-runs the boundary checks.</p>
+<div class="lemma">
+<p>If the direct splice fails only because of boundary guard collisions, missing cross-boundary ACK/DCI closure or merged ACK over-capacity, then after draining crossing PDSCHs, removing new PUSCHs lacking same-cycle DCI and choosing <span class="math inline">\(L_{\mathrm{idle}}\ge \max_{b,\delta\in{\mathcal{G}}_b}\{|\delta|\}\)</span>, the resulting boundary satisfies all three checks.</p>
+</div>
+<div class="proof">
+<p><em>Proof sketch.</em> For every guard offset <span class="math inline">\(\delta\)</span> with <span class="math inline">\(|\delta|\le L_{\mathrm{idle}}\)</span>, the cross-boundary overlap width <span class="math inline">\(\max(0,|\delta|-L_{\mathrm{idle}})\)</span> is zero, eliminating boundary HD-FDD collisions. After draining, no old PDSCH has an ACK crossing the boundary, so missing-ACK and merged-ACK terms from old data vanish. Every retained new PUSCH now has a same-cycle preceding DCI, so missing-DCI terms vanish. New-cycle ACKs are already capacity-feasible because the new steady pattern passed the verifier; a final boundary verifier call checks the exact implementation. ◻</p>
+</div>
+<h2 id="complexity-summary-and-hyperparameters">4.8 Complexity Summary and Hyperparameters</h2>
+<p>Table <a href="#tab:hyper">3</a> lists search limits. With dense weights and <span class="math inline">\(k\)</span> active victims, scoring and filtering all candidates costs <span class="math inline">\(\mathcal{O}(Bk)\)</span> per iteration. A pass with up to <span class="math inline">\(M\)</span> successful insertions per slot and direction can spend <span class="math inline">\(\mathcal{O}(BTM^2)\)</span> on those evaluations alone. Failed anchor trials can add up to <span class="math inline">\(B\)</span> iterations per slot and direction. Each donor trial may repeat the filtering and incur removal and rollback costs. These estimates exclude common placement, anchor search and pruning. The four rounds, three accepted exchanges and four attempted donors bound search counts. The verifier’s dense interference products cost <span class="math inline">\(\mathcal{O}(B^2T)\)</span>, in addition to <span class="math inline">\(\mathcal{O}(BT+|\mathcal{E}|T+BT\max_b|{\mathcal{G}}_b|)\)</span> for occupancy, conflicts and guards, window scans and ACK checks. Certificate validation allocates a <span class="math inline">\(T\)</span> by <span class="math inline">\(T\)</span> timing mask. Missing or invalid certificates trigger matching.</p>
+<div id="tab:hyper">
+<table>
+<caption>Table 3. Default algorithm hyperparameters (implementation defaults).</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: right;">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\rho\)</span></td>
+<td style="text-align: left;">Per-beam DL+UL minimum net-service ratio</td>
+<td style="text-align: right;">0.30</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\widetilde{\rho}_m\)</span></td>
+<td style="text-align: left;">Reserve ratio including transition margin</td>
+<td style="text-align: right;"><span class="math inline">\(\min(1, 0.30 N_m/\max(1,N_m-3))\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\beta\)</span></td>
+<td style="text-align: left;">Exponential interference-barrier slope</td>
+<td style="text-align: right;">5.0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\epsilon_0\)</span></td>
+<td style="text-align: left;">Barrier score floor</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr>
+<td style="text-align: left;">Control cost</td>
+<td style="text-align: left;">Divisor for a residual candidate with an existing / new anchor</td>
+<td style="text-align: right;">1 / 2</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exchange rounds</td>
+<td style="text-align: left;">Maximum exchange passes over slots</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exchange limits</td>
+<td style="text-align: left;">Accepted exchanges per slot/direction per round; donor attempts per exchange</td>
+<td style="text-align: right;">3; 4</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exchange trigger</td>
+<td style="text-align: left;">Donor loss <span class="math inline">\(\le\)</span> per-beam surplus and added payload <span class="math inline">\(&gt;\)</span> loss</td>
+<td style="text-align: right;">exact inequality</td>
+</tr>
+<tr>
+<td style="text-align: left;">Online budget</td>
+<td style="text-align: left;">Per-epoch online budget</td>
+<td style="text-align: right;"><span class="math inline">\(\min(1000\ \mathrm{ms},T_{\mathrm{ep},m})\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Verification reserve</td>
+<td style="text-align: left;">Estimated time kept for re-verification</td>
+<td style="text-align: right;"><span class="math inline">\(1.5\times\)</span> measured check time <span class="math inline">\(+25\)</span> ms</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1 id="sec:reproducibility">5 Software Architecture and Reproducibility</h1>
+<h2 id="environment-and-dependencies">5.1 Environment and Dependencies</h2>
+<p>Version 1.1 was measured on x86-64 Linux using Python 3.14.4, NumPy 2.3.5, SciPy 1.16.3, NetworkX 3.2.1 and the distribution build of Matplotlib 3.10.7. Independent experiment suites ran on separate CPU cores with one OpenBLAS and one OpenMP thread per process. Operating system load and solver versions can change wall-clock results. The original Python 3.12 environment is recorded separately in <code>requirements-v1.0.txt</code>.</p>
+<h2 id="module-map">5.2 Module Map</h2>
+<p>Table <a href="#tab:modules">4</a> maps each Python module in the repository to its role in geometry modeling, verification, optimization, experiments, plotting and testing.</p>
+<div id="tab:modules">
+<table>
+<caption>Table 4. Main code modules and responsibilities.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">File</th>
+<th style="text-align: left;">Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ntn_geometry.py</code></td>
+<td style="text-align: left;">Spherical-Earth geometry, elevation/RTT envelope, guard sets <span class="math inline">\({\mathcal{G}}_b\)</span>, <span class="math inline">\(K_1\)</span>/<span class="math inline">\(K_2\)</span>/DCI/ACK windows, interference graph and leakage matrices, scenario builder, default <code>NTNConfig</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>verifier.py</code></td>
+<td style="text-align: left;">Independent C1–C9 and optional steady C10 checker, ACK certificate validation, max-flow fallback, objective and service/fairness metrics.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>milp_solver.py</code></td>
+<td style="text-align: left;">Exact MILP benchmark with clique tightening, continuous ACK flow, optional fixed-pattern/freeze-common/fairness-floor/max-min modes.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>heuristic_solver.py</code></td>
+<td style="text-align: left;">Incremental state, common-channel placement, shared coupled-burst candidate enumeration (also used by Lagrangian recovery), naive greedy, CBH-ALNS, minimum-service greedy, warm-start repair, neighborhood MILP wrapper.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>budgeted_service_solver.py</code></td>
+<td style="text-align: left;">Shared service quota, interference-margin filling, same-slot 1-to-<span class="math inline">\(k\)</span> exchange repair, pruning.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>schedule_transition.py</code></td>
+<td style="text-align: left;">Absolute-slot transition measurement and verified transition planning.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>run_large_pass_experiment.py</code></td>
+<td style="text-align: left;">313-beam full-pass experiment, budgeted/online methods, airtime upper bound, candidate-path optimization.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>run_sensitivity_experiments.py</code></td>
+<td style="text-align: left;">Stronger baselines on representative epochs, multi-parameter sensitivity and small exact MILP comparison.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>run_p1_experiments.py</code></td>
+<td style="text-align: left;">Multi-seed statistics, transition-optimization benchmark and robustness/error analysis.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>run_full_pass_experiment.py</code>, <code>run_min_service_benchmarks.py</code>, <code>run_large_pass_pricing.py</code></td>
+<td style="text-align: left;">19-beam plateau experiments, min-service pass, exact small benchmarks, pricing-based upper-bound trials.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>plot_sensitivity_results.py</code>, <code>plot_sensitivity_results_en.py</code></td>
+<td style="text-align: left;">Sensitivity and baseline figures (Chinese and English labels).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>test_beam_slot_allocation.py</code></td>
+<td style="text-align: left;">Regression and fuzz tests covering constraints, edge cases, transitions, MILP oracles, service policies and randomized small scenarios.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="reproduction-commands">5.3 Reproduction Commands</h2>
+<p>The repository provides a one-command script <code>reproduce_all.sh</code> and a <code>Makefile</code> with targets <code>test</code>, <code>sensitivity</code>, <code>p1</code>, <code>full-pass-quota</code>, <code>full-pass-baselines</code>, <code>full-pass-final</code>, <code>pricing</code>, <code>report</code> and <code>all</code>. All individual commands are run from the project root unless stated otherwise:</p>
+<div class="sourceCode" id="cb1" data-language="bash" data-basicstyle="\ttfamily" data-frame="single" data-breaklines="true"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./reproduce_all.sh</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Individual targets from the repository root</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> sensitivity</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> p1</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> full-pass-quota</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> full-pass-baselines</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> full-pass-final</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> pricing</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> report</span></code></pre></div>
+<p>The pricing runner constructs its five epochs directly. The quota run writes a dedicated file to preserve older mixed-method results. The report target checks input sizes and pairing, generates tables and key measurements from the CSVs, refreshes figures and builds the report. The build uses Tectonic when available. The first compilation may require network access to download packages and fonts. The fallback uses Pandoc, LibreOffice Writer and Python lxml.</p>
+<h2 id="determinism-seeds-and-timing-accounting">5.4 Determinism, Seeds and Timing Accounting</h2>
+<p>All random seeds are fixed explicitly:</p>
+<ul>
+<li><p>geometry/demand generation uses <code>seed=42</code> in the main 313-beam scenario;</p></li>
+<li><p>full-pass candidate construction uses <code>seed=42+epoch_id</code>; retries add multiples of 1000;</p></li>
+<li><p>sensitivity starts use <code>42+epoch_idx</code> and <code>42+epoch_idx+1000*retry</code>; LNS uses <code>seed=42+epoch_idx</code>;</p></li>
+<li><p>the MILP uses a zero relative gap target. A wall-clock limit can change the incumbent, bound or termination status even with fixed inputs.</p></li>
+</ul>
+<p>The full-pass latency is <code>solve_ms</code> plus <code>transition_ms</code>. Geometry is measured once per scenario and charged in full to each method. The solve column includes construction, verification and scoring. The transition column includes all entry plans evaluated. In steady tests, <code>solve_ms</code> is the complete decision time. The first two interleaved starts are timed directly and their measured cost is carried into the four-start and LNS totals. Duplicate diagnostics for CSV output and offline LP bounds are excluded. Deadline misses use the smaller of 1,000 ms and the epoch duration. The seven-beam MILP has its own time limit.</p>
+<h2 id="regression-tests-and-verifier-coverage">5.5 Regression Tests and Verifier Coverage</h2>
+<p>Table <a href="#tab:tests">5</a> summarizes the 30 tests. The one-command workflow runs the tests before simulation.</p>
+<div id="tab:tests">
+<table>
+<caption>Table 5. Regression test groups and coverage.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Test group</th>
+<th style="text-align: left;">Covered behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Verifier validity</td>
+<td style="text-align: left;">Rejects non-binary/invalid values before casting; shape and finite checks; C1–C10 violations.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Randomized fuzz</td>
+<td style="text-align: left;">12 random small scenarios across cyclic/common/ACK/interference settings: naive, CBH-ALNS and quota greedy remain feasible; incremental loads match matrix products after random add/remove.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Geometry/guard</td>
+<td style="text-align: left;">Guard-envelope extremum between samples; coverage over the entire epoch; whole-beam grid filtering; rate scaling with slot duration.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Partial coverage/warm start</td>
+<td style="text-align: left;">Fixed beam IDs, added/removed beams, shape checks, warm-start projection and transition bridge.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Common channels</td>
+<td style="text-align: left;">SSB window, forward PRACH delay, pairing checks, fallback MILP and infeasible error.</td>
+</tr>
+<tr>
+<td style="text-align: left;">ACK/feedback</td>
+<td style="text-align: left;">Zero ACK capacity supports UL-only; ACK certificate validation; stale certificate triggers max-flow fallback; shared ACK capacity at transition.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Transition boundary</td>
+<td style="text-align: left;">Real boundary slots, HD-FDD/DCI/HARQ-ACK violations, plan with silence/deferral, beam leaving coverage drains ACK.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Interference/incremental state</td>
+<td style="text-align: left;">Cumulative interference blocks individually legal links; incremental loads match matrix products; C9 violation detection.</td>
+</tr>
+<tr>
+<td style="text-align: left;">MILP/fairness</td>
+<td style="text-align: left;">Exact ACK flow, clique constraints, max-min/fairness objective, neighborhood freezing, throughput floor, service floor feasibility.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Service/repair</td>
+<td style="text-align: left;">Hard service floor DL+UL aggregation; 1-for-2 and 1-for-1 profitable slot repair; service ratio bounds; airtime relaxation.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Budget/pricing</td>
+<td style="text-align: left;">Legacy CBH-ALNS budget starts after construction; pricing constraints, clean-directory pricing, matched starting states and measured deadline misses.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="inputoutput-and-data-dictionary">5.6 Input/Output and Data Dictionary</h2>
+<p>The verifier and all experiment runners use the same six binary matrices and the same scenario object. Detailed field definitions for the main CSV outputs are given in Appendix <a href="#app:data">B</a>; Table <a href="#tab:outputs">6</a> lists the main result artifacts.</p>
+<div id="tab:outputs">
+<table>
+<caption>Table 6. Main result artifacts and traceability.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Artifact</th>
+<th style="text-align: left;">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>results/full_pass_313_quota.csv</code></td>
+<td style="text-align: left;">Full-arc quota-greedy baseline rows (125 epochs).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/full_pass_313_budget.csv</code></td>
+<td style="text-align: left;">Per-epoch, per-method results for the 313-beam budgeted full-pass experiment (125 epochs <span class="math inline">\(\times\)</span> 2 methods).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/full_pass_313_budget.png</code></td>
+<td style="text-align: left;">Throughput, weakest service and runtime over the full arc.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/sensitivity_313.csv</code></td>
+<td style="text-align: left;">Per-epoch sensitivity rows (12 scenarios <span class="math inline">\(\times\)</span> 5 epochs <span class="math inline">\(\times\)</span> 6 methods).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/sensitivity_summary.csv</code></td>
+<td style="text-align: left;">Aggregated baseline/sensitivity table.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/sensitivity_exact_small.csv</code></td>
+<td style="text-align: left;">7-beam exact MILP/heuristic comparison.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/full_pass_313_strong_baselines.csv</code></td>
+<td style="text-align: left;">Full-arc interleaved/multi-start quota baseline rows.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/multiseed_313.csv</code>, <code>results/multiseed_summary.csv</code></td>
+<td style="text-align: left;">Multi-seed 313-beam representative-epoch statistics.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/transition_optimization.csv</code></td>
+<td style="text-align: left;">Conservative/fine/restored transition plans on three boundaries.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/robustness_313.csv</code>, <code>results/robustness_summary.csv</code>, <code>results/robustness_mismatch.csv</code></td>
+<td style="text-align: left;">Guard-envelope, TA-bias and interference-scaling design-margin and out-of-sample mismatch results.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/large_pass_pricing_bounds.csv</code></td>
+<td style="text-align: left;">Pricing-based certified-bound trials at five epochs.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/ablation.csv</code></td>
+<td style="text-align: left;">Public-slot placement and transition ablation observations.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/min_service_exact.csv</code></td>
+<td style="text-align: left;">Earlier 7-beam exact benchmarks with service floor.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1 id="sec:experiments">6 Experimental Methodology and Results</h1>
+<h2 id="metric-definitions">6.1 Metric Definitions</h2>
+<p>For an epoch with <span class="math inline">\(N_m\)</span> cycles and slot duration <span class="math inline">\(T_s\)</span>, define the cycle duration <span class="math inline">\(T_{\mathrm{cyc}}=TT_s\)</span> and epoch duration <span class="math inline">\(T_{\mathrm{ep}}=N_mT_{\mathrm{cyc}}\)</span>. For beam <span class="math inline">\(b\)</span> and direction <span class="math inline">\(d\)</span>, <span class="math display">\[q_b^d(\text{cycle})=\min\!\left(D_b^d,\; R_b^d\sum_t \text{data}^d_{b,t}\right).
+\tag{37}\]</span></p>
+<p>Let <span class="math inline">\(Q_{b,d}\)</span> sum the retained kbit over the epoch. Each silent cycle contributes zero. In the full pass, we count the first and last retained cycles separately and multiply steady delivery by the remaining active cycle count. The other throughput experiments repeat a steady pattern without transitions.</p>
+<ul>
+<li><p>Net throughput in Mbit/s equals total delivered kbit divided by nominal elapsed milliseconds. Full-pass averages weight each epoch by its nominal duration.</p></li>
+<li><p>The weakest service percentage is the minimum of <span class="math inline">\(100(Q_{b,{\mathrm{DL}}}+Q_{b,{\mathrm{UL}}})/[N_m(D_b^{{\mathrm{DL}}}+D_b^{{\mathrm{UL}}})]\)</span> over beams with positive demand. For a single stream, use <span class="math inline">\(100 Q_{b,d}/(N_m D_b^d)\)</span>.</p></li>
+<li><p>Admission requires physical feasibility and at least 30% service for each eligible beam, allowing <span class="math inline">\(10^{-7}\)</span> percentage points of numerical tolerance. Missed computation targets are counted independently.</p></li>
+<li><p>Latency includes geometry, construction, verification, selection and any entry transition. CSV diagnostics and offline bounds are excluded.</p></li>
+</ul>
+<h2 id="experimental-scenarios">6.2 Experimental Scenarios</h2>
+<h4 id="beam-full-arc.">313-beam full arc.</h4>
+<p>A 600 km circular LEO satellite passes over the center of a ten-ring Earth-fixed hexagonal grid (<span class="math inline">\(R_b=50\)</span> km, center spacing <span class="math inline">\(\sqrt{3}R_b\)</span>). Of 331 candidates, 313 beam positions satisfy the 30<span class="math inline">\(^\circ\)</span> minimum elevation over their whole footprint at zenith. The geometric arc is 246.992 s, covered by 125 epochs of 20 ms cycles (246.960 s): 123 regular epochs of 2 s and two edge epochs of 0.48 s. The serviceable set varies from 109 to 313 to 109 beams. Default radio/scheduling parameters are in Appendix <a href="#app:params">C</a>: DL/UL active-beam limits 64, 120 kHz SCS, <span class="math inline">\(T=160\)</span> slots (20 ms), <span class="math inline">\({K_{\mathrm{offset}}}=64\)</span> slots, <span class="math inline">\({C_{\mathrm{ACK}}}=8\)</span>, full frequency reuse, hard-isolation angle <span class="math inline">\(6.5^\circ\)</span>, cumulative interference limit 0.25 DL/UL, one SSB–PRACH pair per cycle with a 5 ms SSB window, fixed per-beam demand generated from the zenith 64-beam nominal capacity (scaled by 0.50 in both directions), and a 30% per-beam net-service floor.</p>
+<h4 id="representative-epochs-for-stronger-baselines-and-sensitivity.">Representative epochs for stronger baselines and sensitivity.</h4>
+<p>Because the full arc has 125 epochs, the stronger-baseline suite uses five representative epochs from the same 313-beam grid: start times <span class="math inline">\(t=-123,-75,-1,75,121\)</span> s (each 100 cycles = 2 s), with 109, 187, 313, 185 and 109 serviceable beams. They cover entry edge, mid-entry, zenith, mid-exit and exit edge. All six methods use identical scenarios and a common timing definition. The dynamic methods use the same DL-first start and a 1,000 ms target. The randomized large-neighborhood search (LNS) includes a four-start initialization and an additional 250 ms search budget.</p>
+<h4 id="small-7-beam-exact-benchmark.">Small 7-beam exact benchmark.</h4>
+<p>A 7-beam scenario with 15 kHz SCS, 20-slot cycles (20 ms), <span class="math inline">\({M_{\mathrm{DL}}}={M_{\mathrm{UL}}}=2\)</span>, <span class="math inline">\(\gamma_{\min}=6.5^\circ\)</span>, <span class="math inline">\({C_{\mathrm{ACK}}}=8\)</span>, zero energy/fairness soft terms and 30% service floor is solved by the exact MILP with a 5 s time limit at demand scales 0.50, 0.75 and 1.00. This provides certified optima or incumbents/upper bounds against which the online heuristics are compared. All methods meet the 30% floor in these instances.</p>
+<h2 id="full-arc-comparison-and-paired-exchange-test">6.3 Full-Arc Comparison and Paired Exchange Test</h2>
+<p>The exchange policy delivers <span>6,568.16</span> Mbit/s over the scheduled arc. Its matched control delivers <span>6,327.82</span> Mbit/s. The <span>3.80%</span> gain includes changes in transition losses induced by each policy’s history. The two runs use identical DL-first initialization and the same fallback rules. Before exchange, the runner checks equality of all six binary matrices and the ACK assignments. It stops on any difference. Both paths use the same transition planner, service test and accounting.</p>
+<div id="tab:arc">
+<table>
+<caption>Table 7. Full pass over 125 epochs. Rate and zenith are in Mbit/s, delivery in Gbit, P95 and maximum in ms. Met counts epochs meeting the floor. Late counts missed time targets.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">Rate</th>
+<th style="text-align: right;">Gbit</th>
+<th style="text-align: right;">Zenith</th>
+<th style="text-align: right;">Weakest</th>
+<th style="text-align: right;">Met</th>
+<th style="text-align: right;">P95</th>
+<th style="text-align: right;">Max</th>
+<th style="text-align: right;">Late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Quota</td>
+<td style="text-align: right;">5,020.31</td>
+<td style="text-align: right;">1,239.82</td>
+<td style="text-align: right;">6,731.93</td>
+<td style="text-align: right;">34.97%</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">1,240.1</td>
+<td style="text-align: right;">1,344.8</td>
+<td style="text-align: right;">41</td>
+</tr>
+<tr>
+<td style="text-align: left;">Interleaved</td>
+<td style="text-align: right;">5,151.44</td>
+<td style="text-align: right;">1,272.20</td>
+<td style="text-align: right;">6,815.02</td>
+<td style="text-align: right;">37.98%</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">926.6</td>
+<td style="text-align: right;">992.0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multi-start</td>
+<td style="text-align: right;">5,174.85</td>
+<td style="text-align: right;">1,277.98</td>
+<td style="text-align: right;">6,870.58</td>
+<td style="text-align: right;">35.30%</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">1,797.7</td>
+<td style="text-align: right;">1,969.3</td>
+<td style="text-align: right;">95</td>
+</tr>
+<tr>
+<td style="text-align: left;">No exchange</td>
+<td style="text-align: right;">6,327.82</td>
+<td style="text-align: right;">1,562.72</td>
+<td style="text-align: right;">9,312.05</td>
+<td style="text-align: right;">39.32%</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">421.0</td>
+<td style="text-align: right;">444.3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exchange</td>
+<td style="text-align: right;">6,568.16</td>
+<td style="text-align: right;">1,622.07</td>
+<td style="text-align: right;">9,746.06</td>
+<td style="text-align: right;">31.48%</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">957.5</td>
+<td style="text-align: right;">960.6</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The peak active sets contained <span>34</span> DL and <span>27</span> UL beams, below the hardware limits of 64. The search found <span>61,460</span> profitable replacements. The exchange policy met the floor in <span>125</span> epochs and accumulated <span>2.480</span> s of silence. Its weakest service was lower than the matched control in <span>63</span> epochs. The method trades service above the floor for total delivery. The minimum over the pass was <span>31.48%</span>.</p>
+<p>The first regular epoch took <span>494.4</span> ms to plan. The preceding edge epoch lasted 480 ms, including its final 20 ms cycle. The schedule assumes advance knowledge of the pass and traffic, as described in Section <a href="#sec:deployment">7</a>.</p>
+<figure id="fig:fullpass">
+<img src="assets/images/full_pass_313_budget.png" style="width:95.0%" />
+<figcaption>Figure 2. 313-beam full-arc geometry, net throughput (dynamic barrier without exchange vs. final budgeted exchange and the airtime-relaxation upper bound), weakest per-beam service and online latency.</figcaption>
+</figure>
+<h2 id="full-arc-quota-baselines">6.4 Full-Arc Quota Baselines</h2>
+<p>The quota baseline prioritizes service before residual filling. Interleaved quota tests both direction orders. Multi-start repeats these orders with a second seed. The exchange policy improves on quota by <span>30.83%</span> and multi-start by <span>26.92%</span>. Table <a href="#tab:arc">7</a> counts overruns even for baselines that have no stopping rule. Those methods run to completion.</p>
+<h2 id="representative-epochs">6.5 Representative Epochs</h2>
+<p>The four baselines were implemented for this study. The LNS pivot is the weakest beam with probability one half and a uniformly sampled beam otherwise. The search removes traffic on that beam and up to two neighbors, then repairs with a randomly selected burst length from 6, 8, 12 or 16. These probabilities stay fixed. Candidate acceptance requires the service floor. The reported LNS latency includes initialization, conversion, search and verification.</p>
+<div id="tab:representative">
+<table>
+<caption>Table 8. Five steady-state epochs. Rate is mean Mbit/s. Mean and worst refer to weakest-beam service. Time is mean latency in ms.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">Rate</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">Worst</th>
+<th style="text-align: right;">Time</th>
+<th style="text-align: right;">Met</th>
+<th style="text-align: right;">Late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Quota</td>
+<td style="text-align: right;">4,507.36</td>
+<td style="text-align: right;">40.70%</td>
+<td style="text-align: right;">35.49%</td>
+<td style="text-align: right;">669.0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Interleaved</td>
+<td style="text-align: right;">4,552.85</td>
+<td style="text-align: right;">43.37%</td>
+<td style="text-align: right;">40.04%</td>
+<td style="text-align: right;">576.9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multi-start</td>
+<td style="text-align: right;">4,599.32</td>
+<td style="text-align: right;">43.16%</td>
+<td style="text-align: right;">39.21%</td>
+<td style="text-align: right;">1,161.0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Service LNS</td>
+<td style="text-align: right;">4,617.89</td>
+<td style="text-align: right;">44.20%</td>
+<td style="text-align: right;">39.46%</td>
+<td style="text-align: right;">1,421.2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">No exchange</td>
+<td style="text-align: right;">5,482.31</td>
+<td style="text-align: right;">50.62%</td>
+<td style="text-align: right;">44.23%</td>
+<td style="text-align: right;">222.9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exchange</td>
+<td style="text-align: right;">5,695.10</td>
+<td style="text-align: right;">56.52%</td>
+<td style="text-align: right;">38.44%</td>
+<td style="text-align: right;">596.8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The exchange method averages <span>5,695.10</span> Mbit/s in <span>596.8</span> ms. Both mean and worst service are shown because the aggregate objective can favor other beams once the service floor is secured.</p>
+<figure id="fig:baselines">
+<img src="assets/images/tech_report_sensitivity_baselines.png" style="width:80.0%" />
+<figcaption>Figure 3. Stronger-baseline comparison on the five representative 313-beam epochs.</figcaption>
+</figure>
+<h2 id="multi-seed-statistics">6.6 Multi-Seed Statistics</h2>
+<p>Demand seeds 42, 142 and 242 are crossed with starts at <span class="math inline">\(-75,-1,75\)</span> s. Each pair shares geometry and demand. For each run we divide exchange throughput by the larger of multi-start and LNS throughput, subtract one and average the nine relative differences. The resulting mean gain is <span>27.4%</span>. The sample standard deviation mixes geometry and demand variation.</p>
+<div id="tab:multiseed">
+<table>
+<caption>Table 9. Nine runs per method. Mean and SD are throughput in Mbit/s. The two service columns summarize the weakest beam.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">Met</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">SD</th>
+<th style="text-align: right;">Mean service</th>
+<th style="text-align: right;">Worst</th>
+<th style="text-align: right;">Late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Multi-start</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5,618.5</td>
+<td style="text-align: right;">1,043.6</td>
+<td style="text-align: right;">40.65%</td>
+<td style="text-align: right;">35.93%</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td style="text-align: left;">Service LNS</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5,643.1</td>
+<td style="text-align: right;">1,049.4</td>
+<td style="text-align: right;">40.77%</td>
+<td style="text-align: right;">33.41%</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exchange</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">7,286.7</td>
+<td style="text-align: right;">1,997.4</td>
+<td style="text-align: right;">46.29%</td>
+<td style="text-align: right;">37.17%</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="multi-parameter-sensitivity">6.7 Multi-Parameter Sensitivity</h2>
+<p>Each setting changes one model input and uses five representative epochs. The best baseline is the highest mean among the four quota and LNS methods. Across the 60 exchange runs, <span>60</span> meet the service floor and <span>0</span> exceed the time target. Load and interference settings have a larger effect on mean throughput than varying ACK capacity in this range. Changing the isolation angle also changes the leakage normalization. Small differences can reflect deadline-dependent search length.</p>
+<div id="tab:sensitivity">
+<table>
+<caption>Table 10. Mean throughput in Mbit/s. Gain compares exchange to the best baseline. Worst, Met and Late refer to exchange.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Setting</th>
+<th style="text-align: right;">Exchange</th>
+<th style="text-align: right;">Control</th>
+<th style="text-align: right;">Best baseline</th>
+<th style="text-align: right;">Gain</th>
+<th style="text-align: right;">Worst</th>
+<th style="text-align: right;">Met</th>
+<th style="text-align: right;">Late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Base</td>
+<td style="text-align: right;">5,695.1</td>
+<td style="text-align: right;">5,482.3</td>
+<td style="text-align: right;">4,617.9</td>
+<td style="text-align: right;">23.3%</td>
+<td style="text-align: right;">38.4%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Load 0.35</td>
+<td style="text-align: right;">4,266.4</td>
+<td style="text-align: right;">4,232.6</td>
+<td style="text-align: right;">3,936.0</td>
+<td style="text-align: right;">8.4%</td>
+<td style="text-align: right;">71.5%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Load 0.65</td>
+<td style="text-align: right;">6,400.8</td>
+<td style="text-align: right;">6,080.5</td>
+<td style="text-align: right;">4,861.2</td>
+<td style="text-align: right;">31.7%</td>
+<td style="text-align: right;">31.1%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(M\)</span> 32</td>
+<td style="text-align: right;">5,690.9</td>
+<td style="text-align: right;">5,475.0</td>
+<td style="text-align: right;">4,618.8</td>
+<td style="text-align: right;">23.2%</td>
+<td style="text-align: right;">38.4%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(M\)</span> 96</td>
+<td style="text-align: right;">5,697.7</td>
+<td style="text-align: right;">5,482.3</td>
+<td style="text-align: right;">4,618.2</td>
+<td style="text-align: right;">23.4%</td>
+<td style="text-align: right;">38.4%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({C_{\mathrm{ACK}}}\)</span> 4</td>
+<td style="text-align: right;">5,698.1</td>
+<td style="text-align: right;">5,480.9</td>
+<td style="text-align: right;">4,612.3</td>
+<td style="text-align: right;">23.5%</td>
+<td style="text-align: right;">34.0%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({C_{\mathrm{ACK}}}\)</span> 16</td>
+<td style="text-align: right;">5,695.5</td>
+<td style="text-align: right;">5,482.3</td>
+<td style="text-align: right;">4,615.9</td>
+<td style="text-align: right;">23.4%</td>
+<td style="text-align: right;">38.4%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({I_{\max}}\)</span> 0.15</td>
+<td style="text-align: right;">4,603.4</td>
+<td style="text-align: right;">4,330.7</td>
+<td style="text-align: right;">3,621.3</td>
+<td style="text-align: right;">27.1%</td>
+<td style="text-align: right;">31.0%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({I_{\max}}\)</span> 0.35</td>
+<td style="text-align: right;">6,013.1</td>
+<td style="text-align: right;">5,912.7</td>
+<td style="text-align: right;">5,355.1</td>
+<td style="text-align: right;">12.3%</td>
+<td style="text-align: right;">59.8%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\gamma_{\min}\)</span> (deg) 5.5</td>
+<td style="text-align: right;">6,020.0</td>
+<td style="text-align: right;">5,915.3</td>
+<td style="text-align: right;">5,130.5</td>
+<td style="text-align: right;">17.3%</td>
+<td style="text-align: right;">51.4%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\gamma_{\min}\)</span> (deg) 7.5</td>
+<td style="text-align: right;">5,112.7</td>
+<td style="text-align: right;">4,846.8</td>
+<td style="text-align: right;">4,098.4</td>
+<td style="text-align: right;">24.7%</td>
+<td style="text-align: right;">31.0%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">SSB (ms) 2.5</td>
+<td style="text-align: right;">5,690.1</td>
+<td style="text-align: right;">5,468.2</td>
+<td style="text-align: right;">4,608.7</td>
+<td style="text-align: right;">23.5%</td>
+<td style="text-align: right;">42.1%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure id="fig:sensitivity">
+<img src="assets/images/tech_report_sensitivity_313.png" style="width:96.0%" />
+<figcaption>Figure 4. Multi-parameter sensitivity of steady-state throughput on the five representative 313-beam epochs.</figcaption>
+</figure>
+<h2 id="boundary-feasibility-and-restoration">6.8 Boundary Feasibility and Restoration</h2>
+<p>For each adjacent pair, two independently constructed steady patterns are held fixed. We first align the guard to a cycle, then to a slot. Finally we search silence lengths in ascending order after conservative data removal and greedily restore individual transmissions, rechecking each change. The first feasible length minimizes silence for these fixed illuminations and conservative retention.</p>
+<div id="tab:transition">
+<table>
+<caption>Table 11. Three simulated boundaries. Times are in ms. Idle counts slots, DL and UL count omitted beam-slots, and OK means a successful boundary check.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Start times (s)</th>
+<th style="text-align: right;">Plan</th>
+<th style="text-align: right;">Idle</th>
+<th style="text-align: right;">DL</th>
+<th style="text-align: right;">UL</th>
+<th style="text-align: right;">OK</th>
+<th style="text-align: right;">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">-75<span class="math inline">\(\to\)</span>-73</td>
+<td style="text-align: right;">Cycle aligned</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">1403</td>
+<td style="text-align: right;">886</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">27.2</td>
+</tr>
+<tr>
+<td style="text-align: left;">-75<span class="math inline">\(\to\)</span>-73</td>
+<td style="text-align: right;">Slot aligned</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">1403</td>
+<td style="text-align: right;">886</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">26.1</td>
+</tr>
+<tr>
+<td style="text-align: left;">-75<span class="math inline">\(\to\)</span>-73</td>
+<td style="text-align: right;">Search and restore</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">1384</td>
+<td style="text-align: right;">665</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4,090.8</td>
+</tr>
+<tr>
+<td style="text-align: left;">-1<span class="math inline">\(\to\)</span>1</td>
+<td style="text-align: right;">Cycle aligned</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">2348</td>
+<td style="text-align: right;">1474</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">48.4</td>
+</tr>
+<tr>
+<td style="text-align: left;">-1<span class="math inline">\(\to\)</span>1</td>
+<td style="text-align: right;">Slot aligned</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">2348</td>
+<td style="text-align: right;">1474</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">49.5</td>
+</tr>
+<tr>
+<td style="text-align: left;">-1<span class="math inline">\(\to\)</span>1</td>
+<td style="text-align: right;">Search and restore</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">2310</td>
+<td style="text-align: right;">1054</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11,324.9</td>
+</tr>
+<tr>
+<td style="text-align: left;">75<span class="math inline">\(\to\)</span>77</td>
+<td style="text-align: right;">Cycle aligned</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">1368</td>
+<td style="text-align: right;">850</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">25.9</td>
+</tr>
+<tr>
+<td style="text-align: left;">75<span class="math inline">\(\to\)</span>77</td>
+<td style="text-align: right;">Slot aligned</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">1368</td>
+<td style="text-align: right;">850</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">25.6</td>
+</tr>
+<tr>
+<td style="text-align: left;">75<span class="math inline">\(\to\)</span>77</td>
+<td style="text-align: right;">Search and restore</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">1343</td>
+<td style="text-align: right;">614</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4,286.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The search finds <span>49–58</span> idle slots. Restoration reduced omitted UL beam-slots by <span>24.9%</span> to <span>28.5%</span> relative to the cycle-aligned plan. The boundary test covers guard collisions, DCI availability and merged ACK load. The full-pass accounting requires whole silent cycles and separate entry and exit cycles. A fractional-cycle gap changes the phase of the following pattern. Its impact on the SSB window, net service and delivered bits remains untested. Only cycle-aligned plans enter Table <a href="#tab:arc">7</a>.</p>
+<h2 id="small-exact-comparison">6.9 Small Exact Comparison</h2>
+<p>The exact solver optimizes throughput under a 30% floor. The LNS search allowance is 300 ms here. The control and exchange policies use the same DL-first construction as the larger study. The two-start and four-start baselines retain their own ordering rules.</p>
+<div id="tab:exact">
+<table>
+<caption>Table 12. Seven beams. Throughput, MILP incumbent and upper bound in Mbit/s. Two and Four denote the number of interleaved starts.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Load</th>
+<th style="text-align: right;">Quota</th>
+<th style="text-align: right;">Two</th>
+<th style="text-align: right;">Four</th>
+<th style="text-align: right;">LNS</th>
+<th style="text-align: right;">Control</th>
+<th style="text-align: right;">Exchange</th>
+<th style="text-align: right;">MILP</th>
+<th style="text-align: right;">Bound</th>
+<th style="text-align: right;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">0.50</td>
+<td style="text-align: right;">574.33</td>
+<td style="text-align: right;">590.93</td>
+<td style="text-align: right;">590.93</td>
+<td style="text-align: right;">611.76</td>
+<td style="text-align: right;">562.73</td>
+<td style="text-align: right;">596.71</td>
+<td style="text-align: right;">611.76</td>
+<td style="text-align: right;">611.76</td>
+<td style="text-align: right;">Optimal</td>
+</tr>
+<tr>
+<td style="text-align: left;">0.75</td>
+<td style="text-align: right;">784.60</td>
+<td style="text-align: right;">764.24</td>
+<td style="text-align: right;">764.24</td>
+<td style="text-align: right;">818.57</td>
+<td style="text-align: right;">731.14</td>
+<td style="text-align: right;">755.80</td>
+<td style="text-align: right;">851.56</td>
+<td style="text-align: right;">851.56</td>
+<td style="text-align: right;">Optimal</td>
+</tr>
+<tr>
+<td style="text-align: left;">1.00</td>
+<td style="text-align: right;">792.46</td>
+<td style="text-align: right;">847.62</td>
+<td style="text-align: right;">847.62</td>
+<td style="text-align: right;">904.29</td>
+<td style="text-align: right;">821.21</td>
+<td style="text-align: right;">844.77</td>
+<td style="text-align: right;">909.99</td>
+<td style="text-align: right;">939.58</td>
+<td style="text-align: right;">Time limit</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>At loads 0.50 and 0.75 the exchange method delivers <span>596.71</span> and <span>755.80</span> Mbit/s, respectively. The corresponding MILP incumbents are <span>611.76</span> and <span>851.56</span> Mbit/s. LNS performs well on these small instances. The 5 s MILP limit may leave a gap between the best feasible solution and the dual bound. Only an optimal termination certifies the objective value.</p>
+<figure id="fig:exact">
+<img src="assets/images/tech_report_sensitivity_exact_small.png" style="width:85.0%" />
+<figcaption>Figure 5. Small 7-beam exact MILP benchmark at three demand scales.</figcaption>
+</figure>
+<h2 id="upper-bound-and-pricing-trials">6.10 Upper Bound and Pricing Trials</h2>
+<p>For each direction, a cardinality upper bound on concurrent active beams is computed from the compatible interference coefficients: for each beam sort the other beams’ leakage coefficients, find the largest <span class="math inline">\(k\)</span> such that at least <span class="math inline">\(k\)</span> beams can have <span class="math inline">\(k-1\)</span> compatible neighbors with sum at most <span class="math inline">\({I_{\max}}^d\)</span>, and cap it by the hardware limit. An airtime linear relaxation retains the cardinality bound, maximal cliques, per-beam cyclic guard-band total slot occupancy, per-beam DL+UL total occupancy, demand upper bounds and the 30% per-beam service floor, while dropping slot-by-slot ordering, control timing, explicit ACK binding and transition overhead. The duration-weighted bound is <span>7,190.81</span> Mbit/s and the achieved ratio is <span>91.34%</span>. In <span>118</span> epochs the bound agrees with eligible demand to within <span class="math inline">\(10^{-6}\)</span> Mbit/s. Mean eligible demand is <span>7,191.33</span> Mbit/s. The relaxation therefore adds little information beyond the demand ceiling on this pass.</p>
+<p>The pricing trial uses at most four rounds and one second per direction per round. The corrected bound is the smaller of the airtime bound and the restricted dual value plus the certified positive pricing excess times the cycle length for each direction. A restricted master value alone cannot certify an executable schedule.</p>
+<div id="tab:pricing">
+<table>
+<caption>Table 13. Pricing trials. All three rate columns are in Mbit/s.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Epoch</th>
+<th style="text-align: right;">Airtime bound</th>
+<th style="text-align: right;">Corrected bound</th>
+<th style="text-align: right;">Restricted master</th>
+<th style="text-align: right;">Rounds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">7</td>
+<td style="text-align: right;">4,340.60</td>
+<td style="text-align: right;">4,340.60</td>
+<td style="text-align: right;">4,022.44</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">33</td>
+<td style="text-align: right;">7,395.61</td>
+<td style="text-align: right;">7,395.61</td>
+<td style="text-align: right;">6,549.30</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">62</td>
+<td style="text-align: right;">10,338.77</td>
+<td style="text-align: right;">10,338.77</td>
+<td style="text-align: right;">8,581.31</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">91</td>
+<td style="text-align: right;">7,393.30</td>
+<td style="text-align: right;">7,393.30</td>
+<td style="text-align: right;">6,477.51</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">117</td>
+<td style="text-align: right;">4,361.37</td>
+<td style="text-align: right;">4,361.37</td>
+<td style="text-align: right;">4,048.62</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="sec:robustness">6.11 Guard and Interference Robustness</h2>
+<p>For each of three representative epochs we test the nominal schedule under a perturbed scenario, then construct a new schedule with the perturbation included. A positive margin widens both ends of the guard interval. A TA bias shifts both endpoints together. Leakage scaling multiplies both directional matrices. These are separate deterministic tests.</p>
+<div id="tab:robustness">
+<table>
+<caption>Table 14. Failures count nominal schedules rejected under perturbation. Rates in Mbit/s, worst service and admissions describe replanning.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">Value</th>
+<th style="text-align: right;">Failures</th>
+<th style="text-align: right;">Exchange</th>
+<th style="text-align: right;">Worst</th>
+<th style="text-align: right;">Multi-start</th>
+<th style="text-align: right;">Met</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Guard (slots)</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7,302.6</td>
+<td style="text-align: right;">39.23%</td>
+<td style="text-align: right;">5,547.5</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Guard (slots)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7,224.1</td>
+<td style="text-align: right;">37.76%</td>
+<td style="text-align: right;">5,612.6</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Guard (slots)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">7,114.8</td>
+<td style="text-align: right;">36.94%</td>
+<td style="text-align: right;">5,628.6</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Guard (slots)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6,957.5</td>
+<td style="text-align: right;">37.66%</td>
+<td style="text-align: right;">5,682.6</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">TA bias (slots)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">7,226.1</td>
+<td style="text-align: right;">40.19%</td>
+<td style="text-align: right;">5,578.1</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Leakage factor</td>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7,434.5</td>
+<td style="text-align: right;">44.96%</td>
+<td style="text-align: right;">5,918.2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Leakage factor</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7,223.4</td>
+<td style="text-align: right;">37.76%</td>
+<td style="text-align: right;">5,612.6</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Leakage factor</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6,957.2</td>
+<td style="text-align: right;">36.48%</td>
+<td style="text-align: right;">5,313.3</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Adding four slots to both ends of the guard costs <span>3.7%</span> of mean throughput. Raising leakage coefficients by 10% costs <span>3.7%</span>. Each comparison uses its own nominal row. The nominal rows can differ slightly because the deadline stops the search at different points. The trials provide no probability estimate for combined errors.</p>
+<h2 id="statistical-caveats">6.12 Statistical Caveats</h2>
+<p>The main 313-beam full-pass result and the sensitivity suite use one fixed grid/pass and one demand realization, while the multi-seed table covers three demand seeds on three representative epochs rather than all 125 epochs. Multi-seed full-arc runs and multiple orbital passes remain desirable for a journal-level statistical claim; the reported full-arc results are engineering evidence rather than confidence-bounded estimates. The latency measurements are single-machine wall-clock results and include implementation overhead; they are not hard real-time proofs. The exact MILP results apply only to the small 7-beam instances. These caveats motivate the future work in Section <a href="#sec:limitations">8</a>.</p>
+<h1 id="sec:deployment">7 Physical Parameter Rationale and Deployment Considerations</h1>
+<h2 id="physical-and-system-parameter-rationale">7.1 Physical and System Parameter Rationale</h2>
+<p>The default parameter set is chosen to be consistent with 3GPP NR NTN references and DVB-RCS2 beam-hopping practice while remaining comparable to the beam-hopping literature. Table <a href="#tab:parameter-rationale">15</a> summarizes the rationale; Appendix <a href="#app:params">C</a> gives the complete numerical defaults.</p>
+<div id="tab:parameter-rationale">
+<table>
+<caption>Table 15. Rationale for the main physical and system parameters.</caption>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Rationale and reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">600 km altitude, 50 km beam radius</td>
+<td style="text-align: left;">Representative LEO regenerative NTN geometry in TR 38.811/38.821 studies; 50 km beam footprint gives a multi-beam hexagonal grid with significant inter-beam RTT variation across the pass.</td>
+</tr>
+<tr>
+<td style="text-align: left;">120 kHz SCS, 160 slots = 20 ms</td>
+<td style="text-align: left;">Matches FR2 NTN numerology with 0.125 ms slots; 20 ms cycle is a compact BHTP period that contains <span class="math inline">\(K_{\mathrm{offset}}=64\)</span> slots plus valid <span class="math inline">\(K_1/K_2\)</span> windows without exceeding the cycle.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(K_{\mathrm{offset}}=64\)</span> slots</td>
+<td style="text-align: left;">The simulator scales the rounded-up worst-cell RTT in ms by eight slots per ms. It filters the configured <span class="math inline">\(K_1,K_2\)</span> lists by the model’s processing margin. See Section <a href="#sec:system">2</a> for the relevant NR procedures.</td>
+</tr>
+<tr>
+<td style="text-align: left;">5 ms shared SSB window, one SSB–PRACH pair per cycle</td>
+<td style="text-align: left;">5 ms corresponds to the half-frame SSB window scale discussed in NR NTN common-signaling and Rel-19 beam-hopping studies [8, 9, 14, 2]; keeping one pair per beam per cycle gives a bounded common-channel overhead while allowing PRACH preparation delay.</td>
+</tr>
+<tr>
+<td style="text-align: left;">0.25 ms processing/preparation times</td>
+<td style="text-align: left;">Order-of-magnitude 2-slot processing at 120 kHz, consistent with NR NTN PDSCH/PUSCH processing and PRACH preparation assumptions in the literature [2, 3, 5].</td>
+</tr>
+<tr>
+<td style="text-align: left;">100 MHz channel, 0.80/0.72 efficiency, SNR 12.5/10 dB at nadir</td>
+<td style="text-align: left;">Normalized Ka-band link-budget abstraction for comparing scheduling policies; absolute rates should be recalibrated to a specific payload/antenna before system dimensioning.</td>
+</tr>
+<tr>
+<td style="text-align: left;">DL/UL active-beam limits 64</td>
+<td style="text-align: left;">The sensitivity runs also test 32 and 96. The leakage constraints can limit concurrency before the hardware cap is reached.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(C_{\mathrm{ACK}}=8\)</span></td>
+<td style="text-align: left;">Moderate PUCCH ACK capacity per beam per slot; sensitivity with 4/16 shows that ACK capacity is not the main bottleneck at the default load, but the boundary-capacity counterexample (<span class="math inline">\(C_{\mathrm{ACK}}=1\)</span>) demonstrates why it must be modeled explicitly.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Hard isolation <span class="math inline">\(6.5^\circ\)</span>, <span class="math inline">\(I_{\max}=0.25\)</span></td>
+<td style="text-align: left;">Represents a full-frequency-reuse deployment with a satellite-view angular isolation threshold and a cumulative leakage budget; the geometry-derived leakage uses a reference leakage of 0.16 at <span class="math inline">\(\gamma_{\min}\)</span>, following the system model in the accompanying research document.</td>
+</tr>
+<tr>
+<td style="text-align: left;">30% per-beam net-service floor</td>
+<td style="text-align: left;">A service-level objective ensuring every serviceable beam position receives at least 30% of its DL+UL demand over the epoch after transitions; it couples fairness and admission and prevents hot-spot beams from consuming the whole grid budget.</td>
+</tr>
+<tr>
+<td style="text-align: left;">1000 ms online budget</td>
+<td style="text-align: left;">Engineering target for onboard re-planning at a 2 s epoch; the budget is <span class="math inline">\(\min(1000\,\mathrm{ms},T_{\mathrm{ep}})\)</span> and includes geometry, construction, verification, entry transition and scoring.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="deployment-boundaries-and-engineering-interface">7.2 Deployment Boundaries and Engineering Interface</h2>
+<p>A flight deployment must close the following engineering interfaces in addition to the mathematical feasibility checks:</p>
+<ul>
+<li><p><strong>Inputs and timing.</strong> Ephemeris update cadence and coordinate frame, fixed grid identifiers, demand update interface, interference-coefficient source and epoch/cycle timing reference. The guard envelope is computed over the full epoch, so a late ephemeris update shrinks the effective planning margin.</p></li>
+<li><p><strong>Compute and memory.</strong> The full 313-beam/160-slot MILP has over <span class="math inline">\(7\times10^5\)</span> variables and is an offline benchmark/reference, not an online solver. The online construction uses incremental NumPy state and a bounded budget; a flight implementation must report worst-case memory, processor utilization and deadline misses.</p></li>
+<li><p><strong>Execution interface.</strong> The scheduler issues illumination, common-channel and data tables with absolute effective timestamps to the DL/UL beam controllers and retains the verified ACK assignment/transition retained-traffic tables for the first/last cycles. The transition output must be executed with the same slot strobe and silent-interval timing assumed by the verifier.</p></li>
+<li><p><strong>Failure handling.</strong> On a missed deadline or invalid input, revalidate any proposed fallback under the new geometry and boundary conditions. If no feasible plan exists, suppress affected transmissions and log the outage. A common-only schedule may fail C10.</p></li>
+<li><p><strong>Numerical tolerance.</strong> Guard checks use integer offsets. The leakage tolerance is <span class="math inline">\(10^{-8}\)</span> and the online admission tolerance is <span class="math inline">\(10^{-7}\)</span> percentage points.</p></li>
+<li><p><strong>Logging and observability.</strong> Each epoch should log inputs, candidate metrics, selected source, exchange counts, verifier result, transition plan, deferred/silent slots and any fallback event for post-pass analysis.</p></li>
+<li><p><strong>Lead time.</strong> The planner may remove transmissions in the final 20 ms cycle of the preceding epoch. Inputs and the previous pattern must be available at least the planning time plus 20 ms and dispatch margin before the boundary. This simulation uses known ephemeris and a fixed demand map, so planning can start before the preceding epoch begins. A live implementation must supply that lookahead or precommit a conservative exit drain. Meeting the computation target alone does not establish timely execution.</p></li>
+</ul>
+<h1 id="sec:limitations">8 Limitations, Deployment Boundaries and Future Work</h1>
+<h2 id="model-and-simulation-limitations">8.1 Model and Simulation Limitations</h2>
+<ol>
+<li><p><strong>Link-budget and rate model.</strong> The per-slot payload uses a normalized Shannon-style model with a fixed 100 MHz bandwidth and simple path-loss/scan-loss scaling. It is suitable for comparing schedulers under identical assumptions but is not calibrated against a specific Ka-band payload, antenna pattern, rain attenuation or terminal RF impairment. An explicit control resource map and a hardware-calibrated link budget is needed before using the absolute throughput numbers for procurement or dimensioning.</p></li>
+<li><p><strong>Interference model.</strong> Cumulative interference uses geometry-derived normalized leakage coefficients and a hard-isolation graph. Measured antenna sidelobes, polarization, frequency-reuse color patterns, terrestrial-system interference and time-varying channel quality are not modeled. Section <a href="#sec:robustness">6.11</a> evaluates uniform leakage-matrix scaling (<span class="math inline">\(\pm 10\%\)</span>), but link-specific sidelobe errors and measured antenna patterns are not modeled.</p></li>
+<li><p><strong>Deterministic geometry and ephemeris.</strong> RTT envelopes are computed from a deterministic circular orbit and spherical Earth. Section <a href="#sec:robustness">6.11</a> quantifies fixed guard-margin (<span class="math inline">\(\pm 2,+4\)</span> slots) and TA-bias (<span class="math inline">\(+2\)</span> slots) perturbations, but stochastic ephemeris error, station-keeping drift, terminal position uncertainty and adaptive/chance-constrained guard margins are not yet modeled.</p></li>
+<li><p><strong>Single satellite and fixed grid.</strong> The report considers one regenerative satellite and a fixed Earth-fixed beam grid. Multi-satellite cooperation, inter-satellite handover, overlapping coverage, dynamic user association and ground-network coexistence are outside scope.</p></li>
+<li><p><strong>Traffic model.</strong> Demand per cycle is held fixed over each epoch; queues, stochastic arrivals, delay constraints and differentiated services are not part of the optimization. Lyapunov or rolling-horizon extensions are left to future work.</p></li>
+<li><p><strong>Online budget and latency evidence.</strong> Optional work uses wall-clock deadlines in Python on a general-purpose processor. Latency measured in a research prototype is not a hard real-time guarantee on a flight processor; WCET, determinism and memory footprint must be re-evaluated on the target onboard platform.</p></li>
+<li><p><strong>Transition optimality.</strong> The transition planner produces a verified feasible plan (drain crossing PDSCH, defer lacking-DCI PUSCH, insert conservative silence). It does not minimize the number of silence slots or the amount of deferred traffic; an exact or local-search transition optimizer is a clear next step.</p></li>
+<li><p><strong>Experimental coverage.</strong> The full-arc main result uses one grid, one pass and one fixed load; the sensitivity suite evaluates three load levels on five representative epochs, and the multi-seed check covers three demand seeds on three representative epochs. Multi-seed full-arc runs, additional orbits/altitudes and formal statistical confidence intervals are not yet reported.</p></li>
+<li><p><strong>Exact vs. heuristic scale.</strong> The exact MILP is practical only for small instances; the 313-beam problem relies on heuristics and an airtime-relaxation upper bound. The pricing trial did not tighten the upper bound at the tested budget; stronger valid inequalities or decomposition are needed to certify large-scale optimality gaps.</p></li>
+</ol>
+<h2 id="deployment-boundaries">8.2 Deployment Boundaries</h2>
+<p>Engineering deployment boundaries, interface requirements and failure handling are detailed in Section <a href="#sec:deployment">7</a>. The main model-level boundary is that latency measurements from the Python prototype are not real-time guarantees on a flight processor; WCET, memory footprint and strobe/slot synchronization must be re-validated on the target onboard platform.</p>
+<h2 id="future-work">8.3 Future Work</h2>
+<ol>
+<li><p><strong>Optimal transition planning:</strong> formulate the minimum-silence / minimum-deferred-payload transition as an MILP or dynamic program, and compare against the conservative planner.</p></li>
+<li><p><strong>Robust and stochastic extension:</strong> integrate RTT/ephemeris error bounds, channel-quality uncertainty, stochastic traffic queues and chance/robust constraints on service floors.</p></li>
+<li><p><strong>Multi-satellite and coordination:</strong> extend to overlapping multi-satellite coverage, inter-satellite interference and cooperative beam hopping.</p></li>
+<li><p><strong>Stronger upper bounds/decomposition:</strong> improve the pricing/column-generation or Lagrangian decomposition, add valid inequalities and report certified gaps for the 313-beam instance.</p></li>
+<li><p><strong>Statistical validation:</strong> multiple seeds, multiple orbits/load levels, confidence intervals, and hardware-in-the-loop evaluation on an onboard processor or testbed.</p></li>
+<li><p><strong>Additional physical-layer integration:</strong> calibrated antenna patterns, PDCCH CCE capacity for DCI, flexible SSB periodicity and PRACH occasion sets.</p></li>
+</ol>
+<h1 id="sec:conclusion">9 Conclusion</h1>
+<p>On the simulated 313-beam pass, the exchange policy delivers <span>6,568.16</span> Mbit/s with <span>125</span> of 125 epochs meeting the 30% floor. Holding the initial schedule and ACK mapping fixed gives a paired gain of <span>3.80%</span> over construction alone. The weakest beam receives less service in <span>63</span> epochs. Applications requiring a larger service margin should evaluate that trade-off explicitly.</p>
+<p>The absolute-time check detects missing grants, feedback overload and guard conflicts at a pattern change. Cycle-aligned silence and selective omission provide a verified fallback for the tested pass. Deployment requires advance planning, a calibrated link model and a resource map for simultaneous control and payload. The next experiments should test multiple passes, measure timing on target hardware and evaluate fractional-cycle transitions over complete epochs.</p>
+<h1 id="app:derivations">Appendix A: Derivations and Supporting Proofs</h1>
+<h2 id="a.1-spherical-earth-slant-range-and-rtt-envelope">A.1 Spherical-Earth Slant Range and RTT Envelope</h2>
+<p>For a satellite at radius <span class="math inline">\(r_s=R_E+H\)</span> and a ground point at radius <span class="math inline">\(R_E\)</span> separated by geocentric angle <span class="math inline">\(\psi\)</span>, the law of cosines gives <span class="math display">\[d(\psi)=\sqrt{R_E^2+r_s^2-2R_Er_s\cos\psi}.
+\tag{38}\]</span> The elevation angle <span class="math inline">\(\theta\)</span> satisfies <span class="math display">\[\cos(\psi+\theta)=\frac{R_E}{r_s}\cos\theta
+  \quad\Longrightarrow\quad
+  \psi(\theta)=\arccos\!\left(\frac{R_E}{r_s}\cos\theta\right)-\theta.
+\tag{39}\]</span> The maximum cell RTT at minimum elevation <span class="math inline">\(\theta_{\min}\)</span> is obtained by evaluating the far edge of a beam centered at <span class="math inline">\(\theta_{\min}\)</span>: <span class="math display">\[r_{\max}^{\mathrm{cell}}=2\,d\!\left(\psi(\theta_{\min})+\frac{R_b}{R_E}\right)/c .
+\tag{40}\]</span> For each beam position over an epoch, the dot product between the satellite position and the beam ECEF vector is a sinusoidal function of orbital phase. Its extremum is either at the epoch endpoints or at the interior stationary points, which yields the minimum and maximum geocentric angles; the beam radius margin <span class="math inline">\(\pm R_b/R_E\)</span> gives the minimum and maximum slant ranges and hence <span class="math inline">\(r_b^-,r_b^+\)</span>. The guard bounds in (4) follow by subtracting/adding the switching time and taking floor/ceil to the slot grid.</p>
+<h2 id="a.2-fairness-credit-linearization">A.2 Fairness Credit Linearization</h2>
+<p>The capped fairness credit for a stream is <span class="math display">\[\Phi(r)=\min(r,0.25)+\min(r,0.50)+\min(r,0.75),\qquad r=q/D\in[0,1].
+\tag{41}\]</span> For tiers <span class="math inline">\(\tau_i\)</span> and slopes <span class="math inline">\(\sum_i\mathbf{1}[r\le\tau_i]\)</span>, the function is concave piecewise linear with four affine upper bounds: <span class="math display">\[\Phi(r)\le 3r,\quad \Phi(r)\le 2r+0.25,\quad \Phi(r)\le r+0.75,\quad \Phi(r)\le 1.5.
+\tag{42}\]</span> For maximization, introducing <span class="math inline">\(f\le \Phi(r)\)</span> and the four inequalities gives an exact linear representation. In the hard-service-floor mode <span class="math inline">\(\beta_{\mathrm{fair}}=0\)</span>, the solver fixes the auxiliary variables to zero.</p>
+<h2 id="a.3-airtime-relaxation-upper-bound">A.3 Airtime-Relaxation Upper Bound</h2>
+<p>Let <span class="math inline">\(q_b^d\)</span> be direction-<span class="math inline">\(d\)</span> served traffic and <span class="math inline">\(R_b^d\)</span> per-slot payload. Ignoring slot-level ordering and control/ACK coupling, the necessary airtime conditions are: <span class="math display">\[\begin{aligned}
+  0 \le q_b^d &amp;\le D_b^d, &amp;&amp; \forall b,d; \qquad\text{(43)} \\
+  q_b^{{\mathrm{DL}}}+q_b^{{\mathrm{UL}}} &amp;\ge \rho(D_b^{{\mathrm{DL}}}+D_b^{{\mathrm{UL}}}), &amp;&amp; \forall b; \qquad\text{(44)} \\
+  \frac{q_b^{{\mathrm{DL}}}}{R_b^{{\mathrm{DL}}}}+\frac{q_b^{{\mathrm{UL}}}}{R_b^{{\mathrm{UL}}}}
+  &amp;\le T-\sum_d n_d^{\mathrm{com}}, &amp;&amp; \forall b; \qquad\text{(45)} \\
+  \sum_{b\in\mathcal{B}}\frac{q_b^d}{R_b^d}
+  &amp;\le T\,\mathrm{cap}_d-B\,n_d^{\mathrm{com}}, &amp;&amp; d\in\{{\mathrm{DL}},{\mathrm{UL}}\}, \qquad\text{(46)} \\
+  \sum_{b\in\mathcal{S}}\frac{q_b^d}{R_b^d}
+  &amp;\le T-|\mathcal{S}|n_d^{\mathrm{com}}, &amp;&amp; \forall \mathcal{S}\in\mathcal{C},\ d\in\{{\mathrm{DL}},{\mathrm{UL}}\}, \qquad\text{(47)}
+\end{aligned}\]</span> where <span class="math inline">\(\mathrm{cap}_d\)</span> is the global cardinality bound from the compatible interference coefficients and each C2 maximal clique <span class="math inline">\(\mathcal{S}\in\mathcal{C}\)</span> allows at most one active beam per slot. The per-beam airtime row uses <span class="math inline">\(T\)</span> slots when the beam has a nonempty cyclic guard set (because summing any guard offset over the cycle gives at most <span class="math inline">\(T\)</span> total DL+UL active slots), and <span class="math inline">\(2T\)</span> otherwise. Maximizing <span class="math inline">\(\sum_{b,d}q_b^d\)</span> over these constraints is a linear program; its optimum <span class="math inline">\(U_m\)</span> is in kbit per cycle. With <span class="math inline">\(T_s\)</span> in ms, the epoch throughput bound in Mbit/s is <span class="math inline">\(U_m/(T T_s)\)</span>. Over the pass the bound is <span class="math display">\[\frac{\sum_m N_m U_m}{\sum_m N_m T T_s}.
+\tag{48}\]</span> An admitted pattern meets the steady floor because the transition can only omit traffic. The nominal cycle count therefore gives an upper bound even with idle cycles.</p>
+<h2 id="a.4-continuous-ack-flow-integrality">A.4 Continuous ACK Flow Integrality</h2>
+<p>For fixed binary <span class="math inline">\(p_{b,t}\)</span> and <span class="math inline">\(x^{{\mathrm{UL}}}_{b,s}\)</span>, constraints (17)–(18) define a feasible flow in the bipartite graph <span class="math inline">\(G_b=(\mathcal{T}^{\mathrm{PDSCH}}\cup\mathcal{T}^{\mathrm{ACK}},E_b)\)</span> with source supply <span class="math inline">\(p_{b,t}\)</span> at PDSCH nodes, edge capacity 1 from PDSCH <span class="math inline">\(t\)</span> to ACK slot <span class="math inline">\(s\in{\mathcal{W}^{\mathrm{ack}}}(t)\)</span>, and sink capacity <span class="math inline">\({C_{\mathrm{ACK}}} x^{{\mathrm{UL}}}_{b,s}\)</span> at ACK-slot nodes. The incidence matrix is totally unimodular; the max-flow min-cut theorem and integrality of network flows give an integral feasible flow whenever a fractional feasible flow exists. Therefore the continuous variable MILP has the same feasible set as the binary ACK assignment problem.</p>
+<h2 id="a.5-transition-boundary-mapping">A.5 Transition Boundary Mapping</h2>
+<p>Let the old last cycle occupy absolute slots <span class="math inline">\([-T,-1]\)</span> and the new first cycle start at absolute slot <span class="math inline">\(L_{\mathrm{idle}}\)</span>. An old DL slot <span class="math inline">\(t_{\mathrm{old}}\in[0,T-1]\)</span> maps to absolute slot <span class="math inline">\(t_{\mathrm{old}}-T\)</span>, and a new UL slot <span class="math inline">\(s_{\mathrm{new}}\in[0,T-1]\)</span> maps to <span class="math inline">\(L_{\mathrm{idle}}+s_{\mathrm{new}}\)</span>. On the non-cyclic absolute timeline, their offset is <span class="math display">\[(L_{\mathrm{idle}}+s_{\mathrm{new}})-(t_{\mathrm{old}}-T)=L_{\mathrm{idle}}+T+s_{\mathrm{new}}-t_{\mathrm{old}},
+\tag{49}\]</span> which must lie outside <span class="math inline">\({\mathcal{G}}_b^{\cup}\)</span> whenever <span class="math inline">\(x^{{\mathrm{DL}},\mathrm{old}}_{b,t_{\mathrm{old}}}=x^{{\mathrm{UL}},\mathrm{new}}_{b,s_{\mathrm{new}}}=1\)</span> (giving (27)); symmetrically, an old UL slot <span class="math inline">\(s_{\mathrm{old}}\)</span> and new DL slot <span class="math inline">\(t_{\mathrm{new}}\)</span> require <span class="math inline">\((s_{\mathrm{old}}-T)-(L_{\mathrm{idle}}+t_{\mathrm{new}})\notin{\mathcal{G}}_b^{\cup}\)</span> (giving (28)). For any <span class="math inline">\(\delta\in{\mathcal{G}}_b^{\cup}\)</span> with <span class="math inline">\(|\delta|&lt;T\)</span>, the number of index pairs <span class="math inline">\((t_{\mathrm{old}},s_{\mathrm{new}})\in[0,T-1]^2\)</span> hitting offset <span class="math inline">\(\delta\)</span> across the boundary is <span class="math inline">\(\max(0,|\delta|-L_{\mathrm{idle}})\)</span>, which vanishes whenever <span class="math inline">\(L_{\mathrm{idle}}\ge|\delta|\)</span>. The ACK merge equation follows by mapping an old UL slot <span class="math inline">\(s_{\mathrm{old}}\)</span> that wraps past the end of the old cycle to absolute slot <span class="math inline">\(s_{\mathrm{old}}\)</span> relative to the end of the old cycle (i.e., <span class="math inline">\(s_{\mathrm{old}}-L_{\mathrm{idle}}\)</span> in the new first cycle); if <span class="math inline">\(s_{\mathrm{old}}&lt;L_{\mathrm{idle}}\)</span> the old ACK falls in the silence gap and cannot be served in the new first cycle, so the corresponding old PDSCH must be drained before the boundary.</p>
+<h1 id="app:data">Appendix B: Data Dictionary and File Manifest</h1>
+<h2 id="b.1-main-313-beam-full-pass-csv">B.1 Main 313-Beam Full-Pass CSV</h2>
+<p><code>results/full_pass_313_budget.csv</code> contains one row per epoch and method. Columns are grouped as follows.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Column(s)</th>
+<th style="text-align: left;">Meaning/unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>epoch</code>, <code>method</code></td>
+<td style="text-align: left;">Epoch index (0–124) and method name (<code>budget_service</code> or <code>local_service</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>start_s</code>, <code>mid_s</code>, <code>end_s</code></td>
+<td style="text-align: left;">Epoch start/mid/end time (s on the pass timeline).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>center_elevation_deg</code>, <code>min_beam_elevation_deg</code></td>
+<td style="text-align: left;">Grid-center and worst-beam elevation (degrees).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>visible_beams</code>, <code>beam_ids</code></td>
+<td style="text-align: left;">Number of serviceable beam positions and their fixed grid IDs.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>interference_edges</code>, <code>mean_guard_slots</code></td>
+<td style="text-align: left;">Hard-conflict graph edge count and mean guard-band length (slots).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>cycles</code>, <code>active_cycles</code>, <code>entry_idle_slots</code></td>
+<td style="text-align: left;">Epoch cycles, active cycles after silence, and entry silence slots.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>entry_modified</code></td>
+<td style="text-align: left;">1 if the old last-cycle or new first-cycle data was modified by the transition plan.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>omitted_dl_beam_slots</code>, <code>omitted_ul_beam_slots</code></td>
+<td style="text-align: left;">Count of omitted PDSCH/PUSCH beam-slots at boundaries.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>served_dl_kbits</code>, <code>served_ul_kbits</code></td>
+<td style="text-align: left;">Net delivered DL/UL kbit over the epoch (including transition losses).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>offered_eligible_kbits</code>, <code>offered_grid_kbits</code></td>
+<td style="text-align: left;">Offered demand of eligible beams/grid over the epoch (kbit).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>net_mbps</code></td>
+<td style="text-align: left;">Total delivered kbit / epoch duration / 1000 (Mbit/s).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>eligible_satisfaction_pct</code>, <code>grid_satisfaction_pct</code></td>
+<td style="text-align: left;">Delivered/offered percentages (eligible and whole-grid denominators).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>minimum_eligible_stream_pct</code>, <code>minimum_eligible_beam_pct</code></td>
+<td style="text-align: left;">Minimum DL/UL stream service and minimum per-beam aggregate net service (%).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>steady_objective</code>, <code>steady_fairness</code></td>
+<td style="text-align: left;">Verifier steady objective and fairness index.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>peak_dl_interference</code>, <code>peak_ul_interference</code></td>
+<td style="text-align: left;">Peak cumulative interference load over active beam-slots.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>solve_ms</code>, <code>transition_ms</code></td>
+<td style="text-align: left;">Solve time including geometry and scoring, and separately entry planning (ms). Their sum is the decision time.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>service_floor_pct</code>, <code>beams_below_floor</code>, <code>service_floor_met</code></td>
+<td style="text-align: left;">Floor value (30), number of beams below floor, and binary met indicator.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>service_source</code>, <code>service_admitted</code>, <code>projected_min_pct</code></td>
+<td style="text-align: left;">Candidate source, admission flag and projected weakest service.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>steady_goodput_</code><br />
+<code>upper_bound_mbps</code>,<br />
+<code>c9_capacity_</code><br />
+<code>upper_dl/ul</code></td>
+<td style="text-align: left;">Per-epoch airtime upper bound (Mbit/s) and cardinality upper bounds.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>peak_active_dl/ul</code>, <code>load_scale</code></td>
+<td style="text-align: left;">Realized peak simultaneously active beams and load multiplier.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>online_limit_ms</code>, <code>geometry_ms</code>, <code>initial_source</code>, <code>deadline_missed</code>, <code>exchanges_found</code>, <code>verified_candidates</code>, <code>slot_exchange_verified</code></td>
+<td style="text-align: left;">Online budget, geometry time, starting policy, overrun flag, exchange count and verification diagnostics.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b.2-sensitivity-and-baseline-csvs">B.2 Sensitivity and Baseline CSVs</h2>
+<ul>
+<li><p><code>results/sensitivity_313.csv</code>: per-scenario/per-epoch/per-method rows with columns <code>dimension</code> (base/load/m/c_ack/interference_limit/gamma_min/ssb_window), <code>parameter</code>, <code>value</code>, <code>epoch</code>, <code>start_s</code>, <code>cycles</code>, <code>beams</code>, <code>center_elevation_deg</code>, <code>method</code>, <code>feasible</code>, <code>admitted</code>, <code>served_kbits</code>, <code>net_mbps</code>, <code>minimum_eligible_beam_pct</code>, <code>solve_ms</code> (total wall-clock latency, including warm-start construction for LNS), <code>beam_service_pct</code> (space-separated per-beam percentages), <code>lns_iterations</code>, <code>lns_search_ms</code>, <code>swaps</code>, <code>geometry_ms</code>, <code>online_limit_ms</code>, <code>deadline_missed</code>. For non-LNS methods, LNS-only columns are blank.</p></li>
+<li><p><code>results/sensitivity_summary.csv</code>: grouped by dimension/value/method with <code>epochs</code>, <code>admitted_rate</code>, <code>mean_net_mbps</code>, <code>mean_min_beam_pct</code>, <code>min_min_beam_pct</code>, <code>mean_solve_ms</code>, <code>deadline_misses</code>, <code>total_swaps</code>.</p></li>
+<li><p><code>results/sensitivity_exact_small.csv</code>: same schema as the sensitivity CSV plus <code>milp_status</code> and <code>upper_bound_obj</code> (kbit per cycle for exact MILP; <code>net_mbps</code> is kbit per cycle divided by cycle duration).</p></li>
+<li><p><code>results/large_pass_pricing_bounds.csv</code>: columns <code>epoch</code>, <code>mid_s</code>, <code>beams</code>, <code>airtime_upper_mbps</code>, <code>certified_upper_mbps</code>, <code>restricted_relaxation_mbps</code>, <code>rounds</code>.</p></li>
+<li><p><code>results/min_service_exact.csv</code>: earlier 7-beam min-service benchmark with <code>demand_scale</code>, <code>cold_greedy_mbps</code>, <code>warm_cold_mbps</code>, <code>milp_incumbent_mbps</code>, <code>milp_upper_bound_mbps</code>, <code>milp_certified_optimal</code>, <code>candidate_gap_to_optimum_pct</code>, solve times and MILP status.</p></li>
+<li><p><code>results/full_pass_313_strong_baselines.csv</code>: epoch metrics without exchange diagnostics for <code>interleaved_service</code> and <code>multistart_service</code> methods over all 125 epochs.</p></li>
+<li><p><code>results/multiseed_313.csv</code> and <code>results/multiseed_summary.csv</code>: per-run sensitivity schema plus <code>demand_seed</code>; summary columns <code>method</code>, <code>runs</code>, <code>admitted_rate</code>, <code>mean_net_mbps</code>, <code>std_net_mbps</code>, <code>mean_min_beam_pct</code>, <code>std_min_beam_pct</code>, <code>min_min_beam_pct</code>.</p></li>
+<li><p><code>results/transition_optimization.csv</code>: columns <code>pair</code>, <code>method</code> (<code>conservative_full_cycle</code>, <code>fine_guard_1</code>, <code>min_silence_restore</code>), <code>idle_slots</code>, <code>omitted_dl</code>, <code>omitted_ul</code>, <code>feasible</code>, <code>solve_ms</code>.</p></li>
+<li><p><code>results/robustness_313.csv</code>, <code>results/robustness_summary.csv</code>, and <code>results/robustness_mismatch.csv</code>: perturbation schema with <code>parameter</code> <span class="math inline">\(\in\)</span> {<code>guard_margin</code>, <code>ta_bias</code>, <code>interference_scale</code>}, <code>value</code>, re-planned design-margin metrics, and out-of-sample unmodeled-mismatch violation checks for nominal schedules.</p></li>
+</ul>
+<h2 id="b.3-result-figures">B.3 Result Figures</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Figure file</th>
+<th style="text-align: left;">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>results/full_pass_313_budget.png</code></td>
+<td style="text-align: left;">Full-arc throughput, weakest service and runtime (Figure <a href="#fig:fullpass">2</a>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/tech_report_flow_en.png</code></td>
+<td style="text-align: left;">English method flow diagram (Figure <a href="#fig:flow">1</a>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/tech_report_sensitivity_baselines.png</code></td>
+<td style="text-align: left;">Stronger-baseline bar comparison (Figure <a href="#fig:baselines">3</a>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/tech_report_sensitivity_313.png</code></td>
+<td style="text-align: left;">Sensitivity curves (Figure <a href="#fig:sensitivity">4</a>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/tech_report_sensitivity_exact_small.png</code></td>
+<td style="text-align: left;">7-beam exact MILP comparison (Figure <a href="#fig:exact">5</a>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>results/sensitivity_baselines.png</code>, <code>results/sensitivity_313.png</code>, <code>results/sensitivity_exact_small.png</code></td>
+<td style="text-align: left;">Chinese-label versions generated by <code>plot_sensitivity_results.py</code>.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="app:params">Appendix C: Default Parameters</h1>
+<h2 id="c.1-geometry-air-interface-and-scheduler-defaults">C.1 Geometry, Air Interface and Scheduler Defaults</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Meaning/rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Altitude <span class="math inline">\(H\)</span></td>
+<td style="text-align: left;">600 km</td>
+<td style="text-align: left;">LEO reference altitude</td>
+</tr>
+<tr>
+<td style="text-align: left;">Beam radius <span class="math inline">\(R_b\)</span></td>
+<td style="text-align: left;">50 km</td>
+<td style="text-align: left;">Earth-fixed beam-position radius</td>
+</tr>
+<tr>
+<td style="text-align: left;">SCS</td>
+<td style="text-align: left;">120 kHz</td>
+<td style="text-align: left;">Slot duration <span class="math inline">\(T_s=0.125\)</span> ms, <span class="math inline">\(\mu=3\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Switching time <span class="math inline">\(T_{\mathrm{sw}}\)</span></td>
+<td style="text-align: left;">0.02 ms</td>
+<td style="text-align: left;">Terminal Tx/Rx guard time</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(T_{\mathrm{proc1}}\)</span>, <span class="math inline">\(T_{\mathrm{proc2}}\)</span></td>
+<td style="text-align: left;">0.25 ms</td>
+<td style="text-align: left;">PDSCH<span class="math inline">\(\to\)</span>ACK and DCI<span class="math inline">\(\to\)</span>PUSCH processing times</td>
+</tr>
+<tr>
+<td style="text-align: left;">Minimum elevation <span class="math inline">\(\theta_{\min}\)</span></td>
+<td style="text-align: left;">30<span class="math inline">\(^\circ\)</span></td>
+<td style="text-align: left;">Service elevation threshold</td>
+</tr>
+<tr>
+<td style="text-align: left;">Hex rings</td>
+<td style="text-align: left;">2 / 3 / 10</td>
+<td style="text-align: left;">19 / 37 / 331 candidate grids; 313 fully covered at zenith in the 10-ring grid</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cycle length <span class="math inline">\(T\)</span></td>
+<td style="text-align: left;">160 slots</td>
+<td style="text-align: left;">20 ms BHTP cycle</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({M_{\mathrm{DL}}},{M_{\mathrm{UL}}}\)</span></td>
+<td style="text-align: left;">4 / 4 (19-beam), 64 / 64 (313-beam)</td>
+<td style="text-align: left;">Simultaneous active beam limits</td>
+</tr>
+<tr>
+<td style="text-align: left;">Hard isolation <span class="math inline">\(\gamma_{\min}\)</span></td>
+<td style="text-align: left;">6.5<span class="math inline">\(^\circ\)</span></td>
+<td style="text-align: left;">Pairwise conflict threshold in the 313-beam experiment</td>
+</tr>
+<tr>
+<td style="text-align: left;">Frequency reuse colors</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Full frequency reuse in main experiments</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\mathcal{K}_1\)</span> candidates</td>
+<td style="text-align: left;">(2,4,6,8,12,16,20,24)</td>
+<td style="text-align: left;">Filtered by processing time; all 8 valid in default 120 kHz</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\mathcal{K}_2\)</span> candidates</td>
+<td style="text-align: left;">(2,3,4,5,6,8,<br />
+10,12,14,16,18,20,<br />
+22,24,28,32)</td>
+<td style="text-align: left;">Filtered by processing time; all 16 valid in default 120 kHz</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\({C_{\mathrm{ACK}}}\)</span></td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">Maximum ACKs per beam per UL slot; <code>None</code> means unlimited</td>
+</tr>
+<tr>
+<td style="text-align: left;">Common channels</td>
+<td style="text-align: left;"><span class="math inline">\(n_{\mathrm{DL}}^{\mathrm{com}}=n_{\mathrm{UL}}^{\mathrm{com}}=1\)</span></td>
+<td style="text-align: left;">One SSB and one PRACH per executed cycle per beam (paired)</td>
+</tr>
+<tr>
+<td style="text-align: left;">SSB window</td>
+<td style="text-align: left;">5 ms (40 slots)</td>
+<td style="text-align: left;">Shared window from cycle start</td>
+</tr>
+<tr>
+<td style="text-align: left;">PRACH processing</td>
+<td style="text-align: left;">0.25 ms</td>
+<td style="text-align: left;">Modelled SSB-to-PRACH preparation time</td>
+</tr>
+<tr>
+<td style="text-align: left;">Epoch duration</td>
+<td style="text-align: left;">2 s (sensitivity and regular full-pass epochs)</td>
+<td style="text-align: left;">Pattern refresh period; guard envelope over the epoch</td>
+</tr>
+<tr>
+<td style="text-align: left;">Energy penalty <span class="math inline">\(\lambda_{\mathrm{energy}}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(10^{-3}\)</span></td>
+<td style="text-align: left;">Small illumination energy penalty in soft objective</td>
+</tr>
+<tr>
+<td style="text-align: left;">Interference limits</td>
+<td style="text-align: left;">0.25 / 0.25</td>
+<td style="text-align: left;">DL/UL cumulative interference ratios</td>
+</tr>
+<tr>
+<td style="text-align: left;">Fairness weight</td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">Soft fairness coefficient in historical mode; 0 in hard-floor mode</td>
+</tr>
+<tr>
+<td style="text-align: left;">Interference reference leakage</td>
+<td style="text-align: left;">0.16</td>
+<td style="text-align: left;">Relative leakage at <span class="math inline">\(\gamma_{\min}\)</span> in geometry model</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c.2-313-beam-main-experiment-overrides">C.2 313-Beam Main Experiment Overrides</h2>
+<ul>
+<li><p>Grid: 10 rings, 331 candidates; beam IDs selected by whole-beam coverage at zenith: 313 IDs.</p></li>
+<li><p>Arc: 125 epochs; regular epoch 2 s (100 cycles), edge epochs 0.48 s (24 cycles); 109<span class="math inline">\(\to\)</span>313<span class="math inline">\(\to\)</span>109 serviceable beams.</p></li>
+<li><p>Demand: For each retained grid ID the zenith per-slot payload is multiplied by <span class="math inline">\(0.95(64T/331)\)</span>, a hotspot factor and the load scale. Uplink has an additional factor of 0.65. Hotspot factors are uniform on <span class="math inline">\([0.6,1.5)\)</span> with IDs 0 and 2 set to 1.8 and 1.6. Demand is fixed per ID across the pass.</p></li>
+<li><p>Online budget: <span class="math inline">\(\min(1000\ \mathrm{ms},T_{\mathrm{ep},m})\)</span>; geometry update included in latency.</p></li>
+<li><p>Baseline/sensitivity representative epochs: start times <span class="math inline">\(-123,-75,-1,75,121\)</span> s, each 100 cycles (109/187/313/185/109 beams).</p></li>
+<li><p>Sensitivity variants: load 0.35/0.65; <span class="math inline">\(M=32/96\)</span>; <span class="math inline">\({C_{\mathrm{ACK}}}=4/16\)</span>; <span class="math inline">\({I_{\max}}=0.15/0.35\)</span>; <span class="math inline">\(\gamma_{\min}=5.5^\circ/7.5^\circ\)</span>; SSB window 2.5 ms.</p></li>
+<li><p>LNS baseline budget: 250 ms search per epoch on top of multi-start initialization; final exchange budget: 1000 ms target per regular epoch.</p></li>
+</ul>
+<h2 id="c.3-small-exact-benchmark-configuration">C.3 Small Exact Benchmark Configuration</h2>
+<ul>
+<li><p>7 beams (one hex ring), 15 kHz SCS, <span class="math inline">\(T=20\)</span> slots (20 ms), <span class="math inline">\({M_{\mathrm{DL}}}={M_{\mathrm{UL}}}=2\)</span>, <span class="math inline">\({C_{\mathrm{ACK}}}=8\)</span>, <span class="math inline">\(\gamma_{\min}=6.5^\circ\)</span>, fairness weight 0, energy penalty 0.</p></li>
+<li><p><span class="math inline">\(K_1=(1,2,3,4)\)</span>, <span class="math inline">\(K_2=(1,2,3,4,5,6)\)</span>; demand scales 0.50, 0.75, 1.00; service floor 30%; MILP time limit 5 s, LNS search 300 ms.</p></li>
+</ul>
+<h1 class="unnumbered" id="references">References</h1>
+<p><strong>[1]</strong> ETSI, <em>TR 101 545-4 V1.2.1: Digital Video Broadcasting (DVB); Second Generation DVB Interactive Satellite System (DVB-RCS2); Part 4: Guidelines for the Implementation and Use of DVB-RCS2</em>, 2020.</p>
+<p><strong>[2]</strong> 3GPP, <em>TS 38.213 V18.9.0: NR; Physical layer procedures for control</em>, September 2026, clause 9.2.3. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138213/18.09.00_60/ts_138213v180900p.pdf">ETSI edition</a>.</p>
+<p><strong>[3]</strong> 3GPP, <em>TS 38.214 V19.5.0: NR; Physical layer procedures for data</em>, September 2026, clauses 6.1.2.1 and 6.4. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138214/19.05.00_60/ts_138214v190500p.pdf">ETSI edition</a>.</p>
+<p><strong>[4]</strong> G. A. Medina-Acosta, T. A. Khan, R. K. Mungara, S. E. Löwenmark, Y. Tan, and Y. Lin, “3GPP Release-19 Physical Layer Enhancements for NR NTN and NB-IoT NTN,” <em>IEEE Communications Standards Magazine</em>, 2025. DOI: 10.1109/mcomstd.2025.3641819.</p>
+<p><strong>[5]</strong> O. Kodheli, A. Astro, J. Querol, M. Gholamian, S. Kumar, and N. Maturo, “Random Access Procedure over Non-Terrestrial Networks: From Theory to Practice,” <em>IEEE Access</em>, vol. 9, 2021. DOI: 10.1109/access.2021.3101291.</p>
+<p><strong>[6]</strong> L. Ma, C. Park, X. Wang, P. Gaál, and A. Rico-Alvariño, “Uplink Time Synchronization for Non-Terrestrial Networks,” <em>IEEE Communications Magazine</em>, 2023. DOI: 10.1109/mcom.001.2200626.</p>
+<p><strong>[7]</strong> Y. Ahn, J. Lee, and J.-H. Kim, “Timing Advance Estimation for LEO-based NTN with Regenerative Payloads,” in <em>IEEE APWCS</em>, 2025. DOI: 10.1109/apwcs67981.2025.11151967.</p>
+<p><strong>[8]</strong> X. Artiga, M. Caus, and A. Pérez-Neira, “Pragmatic Earth-Fixed Beam Management for 3GPP NTN Common Signaling in LEO Satellites,” arXiv:2512.14368, 2025.</p>
+<p><strong>[9]</strong> Guo et al., “Joint Beam Position Grouping and RO Allocation for LEO Satellite Communication Systems,” <em>Electronics</em>, 2025. DOI: 10.3390/electronics14234731.</p>
+<p><strong>[10]</strong> Yi et al., “Random Access Resource Configuration for LEO Satellite Communication Systems Based on TDD,” <em>Telecom</em>, 2025. DOI: 10.3390/telecom6040094.</p>
+<p><strong>[11]</strong> Wei et al., “Random Access Control and Beam Management Scheme for the 5G NR based Beam Hopping LEO Satellite Communication Systems,” <em>Mobile Networks and Applications</em>, 2023. DOI: 10.1007/s11036-023-02276-7.</p>
+<p><strong>[12]</strong> S. Jeon, S. Kim, G. Im, and Y.-S. Jeon, “Beam-Hopping Pattern Design for Grant-Free Random Access in LEO Satellite Communications,” <em>IEEE Transactions on Wireless Communications</em>, 2025. DOI: 10.1109/twc.2025.3636684.</p>
+<p><strong>[13]</strong> J. Zhang, D. Qin, C. Kong, F. Zhao, R. Li, and J. Wang, “System-Level Evaluation of Beam Hopping in NR-Based LEO Satellite Communication System,” in <em>IEEE WCNC</em>, 2023. DOI: 10.1109/wcnc55385.2023.10118985.</p>
+<p><strong>[14]</strong> G. Im, J.-B. Kim, and J. G. Ryu, “Beam-Hopping Strategy for Efficient Resource Usage in 3GPP Non-Terrestrial Networks,” in <em>IEEE ICTC</em>, 2024. DOI: 10.1109/ictc62082.2024.10827027.</p>
+<p><strong>[15]</strong> Y. Chen, F. Zhao, R. Yang, C. Kong, R. Li, and J. Wang, “Internet of Things over Beam-Hopping-Based Non-terrestrial Networks,” in <em>ICIN</em>, 2023. DOI: 10.1109/icin56760.2023.10073482.</p>
+<p><strong>[16]</strong> Lghoury et al., “Interference-Aware Beam Hopping Scheduling for LEO Satellite Networks Using Soft-Conflict Graph Coloring,” in <em>ACM MSWiM</em>, 2026. DOI: 10.1109/mswim71682.2026.11833212.</p>
+<p><strong>[17]</strong> H. Deng, K. Ying, D. Feng, L. Gui, Y. He, and X.-G. Xia, “Satellites Beam Hopping Scheduling for Interference Avoidance,” <em>IEEE Journal on Selected Areas in Communications</em>, 2024. DOI: 10.1109/jsac.2024.3459083.</p>
+<p><strong>[18]</strong> Z. Lin, Z. Ni, L. Kuang, C. Jiang, and Z. W. Huang, “Multi-Satellite Beam Hopping Based on Load Balancing and Interference Avoidance for NGSO Satellite Communication Systems,” <em>IEEE Transactions on Communications</em>, 2022. DOI: 10.1109/tcomm.2022.3226190.</p>
+<p><strong>[19]</strong> L. Chen, V. N. Ha, E. Lagunas, L. Wu, S. Chatzinotas, and B. Ottersten, “The Next Generation of Beam Hopping Satellite Systems: Dynamic Beam Illumination with Selective Precoding,” <em>IEEE Transactions on Wireless Communications</em>, 2022. DOI: 10.1109/twc.2022.3213418.</p>
+<p><strong>[20]</strong> J. Wang, C. Qi, S. Yu, and S. Mao, “Joint Beamforming and Illumination Pattern Design for Beam-Hopping LEO Satellite Communications,” <em>IEEE Transactions on Wireless Communications</em>, 2024. DOI: 10.1109/twc.2024.3463002.</p>
+<p><strong>[21]</strong> S. Zheng, X. Zhang, P. Wang, and W. Wang, “Joint Beam Scheduling and Power Optimization for Beam Hopping LEO Satellite Systems,” <em>China Communications</em>, 2024. DOI: 10.23919/jcc.ja.2022-0864.</p>
+<p><strong>[22]</strong> L. Lei, E. Lagunas, Y. Yuan, M. G. Kibria, S. Chatzinotas, and B. Ottersten, “Beam Illumination Pattern Design in Satellite Networks: Learning and Optimization for Efficient Beam Hopping,” <em>IEEE Access</em>, 2020. DOI: 10.1109/access.2020.3011746.</p>
+<p><strong>[23]</strong> R. Zhao, J. Cai, J. Luo, J. Gao, and Y. Ran, “Demand-Aware Beam Hopping and Power Allocation for Load Balancing in Digital Twin Empowered LEO Satellite Networks,” <em>IEEE Transactions on Wireless Communications</em>, 2025. DOI: 10.1109/twc.2025.3545745.</p>
+<p><strong>[24]</strong> H. Jia, Y. Wang, H. Peng, and W. Li, “Dynamic Beam Hopping and Resource Allocation for Non-Uniform Traffic Demand in NGSO Satellite Communication Systems,” <em>IEEE Transactions on Vehicular Technology</em>, 2024. DOI: 10.1109/tvt.2024.3453557.</p>
+<p><strong>[25]</strong> H. Xu, L. Liu, and Z. Zhang, “Service-Driven Dynamic Beam Hopping with Resource Allocation for LEO Satellites,” <em>Electronics</em>, 2025. DOI: 10.3390/electronics14122367.</p>
+<p><strong>[26]</strong> S. Cai, C. Wang, X. Zhao, L. Xu, and W. Wang, “Energy-Efficiency-Based Joint Uplink Resources Allocation for LEO Satellite Beam-Hopping System,” <em>IEEE Internet of Things Journal</em>, 2025. DOI: 10.1109/jiot.2025.3592727.</p>
+<p><strong>[27]</strong> J. Yang, Y. Wei, W. Wan, D. An, Y. Zeng, and X. Ye, “Satisfaction Driven Beam Hopping Method Based on Greedy Algorithm for LEO SatCom,” in <em>IEEE CCCI</em>, 2025. DOI: 10.1109/ccci65983.2025.11215142.</p>
+<p><strong>[28]</strong> L. Lyu and C. Qi, “Beam Position and Beam Hopping Design for LEO Satellite Communications,” <em>China Communications</em>, 2023. DOI: 10.23919/jcc.fa.2023-0087.202307.</p>
+<p><strong>[29]</strong> S. Sun, L. Hou, and D. Miao, “Beam Switching Solutions for Beam-Hopping Based LEO System,” in <em>IEEE VTC-Fall</em>, 2021. DOI: 10.1109/vtc2021-fall52928.2021.9625541.</p>
+<p><strong>[30]</strong> Y. Zhang, J. Wang, S. Liu, L. Tian, and Y. Li, “Dynamic Scheduling Algorithm for Beam Hopping Switching in Low Earth Orbit Constellations Aimed at Non-Uniform Traffic Demands,” in <em>IEEE IUCC</em>, 2024. DOI: 10.1109/iucc65928.2024.00019.</p>
+<p><strong>[31]</strong> Prasad et al., “Enhanced Hybrid Automatic Repeat Request Scheduling for Non-Terrestrial IoT Networks,” arXiv:2305.07114, 2023.</p>
+<p><strong>[32]</strong> Traspadini et al., “Enhanced Time Division Duplexing Slot Allocation and Scheduling in Non-Terrestrial Networks,” in <em>IEEE ACSSC</em>, 2024. DOI: 10.1109/ieeeconf60004.2024.10942768.</p>
+<p><strong>[33]</strong> S. Martínez Zamacola et al., “Joint Illumination, Power, and Band Allocation for Multi-Beam LEO Satellites with Beam-Hopping Using Mixed-Integer Linear Programming,” <em>IEEE Transactions on Wireless Communications</em>, 2026. DOI: 10.1109/TWC.2026.3684846.</p>
+<p><strong>[34]</strong> Aidos, “A Multi-Objective Beam Hopping Time Plan Hybrid Search for NGSO Constellations,” arXiv:2606.14151, 2026.</p>
+<p><strong>[35]</strong> WO2026030994A1, Apple, “Uplink Scheduling Schemes under Beam Hopping for Non-Terrestrial Networks,” published 2026-02-12.</p>
+<p><strong>[36]</strong> WO2023011522A1, “Method and apparatus for determining unavailable slots based on differential delay,” published 2023.</p>
+<p><strong>[37]</strong> WO2024022033A1, Huawei, “Communication method and apparatus,” published 2024-02-01.</p>
+<p><strong>[38]</strong> CN117560769B, “Beam management method for satellite communication onboard base station,” granted 2024-03-12.</p>
+<p><strong>[39]</strong> CN118523824B, “Satellite communication interference avoidance method, apparatus, electronic device and storage medium,” granted 2024.</p>
+<p><strong>[40]</strong> CN118740241A, “Beam hopping and power allocation method considering throughput and service fairness,” published 2024.</p>
+<p><strong>[41]</strong> CN118740218A, “Multi-satellite downlink beam hopping and precoding method using max-min satisfaction,” published 2024.</p>
+<p><strong>[42]</strong> CN114221689B, Shanghai Yuanxin Satellite Technology Co., Ltd., “Beam hopping scheduling method and system for non-geostationary orbit constellations,” filed 2021-12-14, granted 2022-08-09.</p>
+<p><strong>[43]</strong> CN111835409B, Nanjing University of Posts and Telecommunications and Nanjing Microstar Communication Technology Co., Ltd., “Workflow and signaling frame design method of beam-hopping satellite system with control service,” filed 2020-07-15, granted 2022-03-15.</p>
+<p><strong>[44]</strong> US10897301B2, ST Engineering iDirect Europe CY NV, “Dynamic hopping plan optimization in a beam hopping satellite network,” priority 2018-07-31, granted 2021-01-19.</p>
+<p><strong>[45]</strong> US12284027B2, Viasat, Inc., “Flexible capacity satellite communications system,” priority 2010-05-02, granted 2025-04-22.</p>
+<p><strong>[46]</strong> CN107949066B, Xi’an Institute of Space Radio Technology, “Wave position resource elastic scheduling system and method for hopping beams,” filed 2017-11-21, granted 2021-06-11.</p>
+<p><strong>[47]</strong> EP3469737B1, European Space Agency, “Interference-resilient flexible techniques for payload resource allocation in broadband satellites,” priority 2016-06-10, granted 2021-04-21.</p>
+<p><strong>[48]</strong> CN116436513B, Beijing University of Posts and Telecommunications, “Cooperative beam hopping method suitable for large-scale multi-layer low-orbit satellite constellation,” filed 2023-04-24, granted 2026-05-29.</p>
+<p><strong>[49]</strong> CN114629547B, Xidian University, “High-throughput beam hopping scheduling method for differentiated services,” filed 2022-03-19, granted 2023-01-20.</p>
+<p><strong>[50]</strong> M. Fischetti and A. Lodi, “Local branching,” <em>Mathematical Programming</em>, vol. 98, pp. 23–47, 2003. DOI: 10.1007/s10107-003-0395-5.</p>
+
+    <section class="code-links">
+      <h2>Code, Data and Reproduction</h2>
+      <p>This report is maintained together with its reproducible experiment suite in the
+      <a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation">TR-leo-ntn-beam-slot-allocation</a> GitHub repository.</p>
+      <ul>
+        <li><a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation">Repository root</a> &mdash; solver modules, experiment runners and tests.</li>
+        <li><a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation/tree/main/results">results/</a> &mdash; CSV tables and figures referenced in this report.</li>
+        <li><a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation/blob/main/reproduce_all.sh">reproduce_all.sh</a> &mdash; one-command reproduction workflow.</li>
+        <li><a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation/blob/main/README.md">README.md</a> &mdash; setup, module map and command reference.</li>
+        <li><a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation/blob/main/technical_report/main.pdf">PDF version</a> &mdash; compiled technical report.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <p>Technical report and reproducible research prototype.
+  <a href="https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation">Source on GitHub</a> &middot;
+  <a href="https://xiayuan-sam.github.io/TR-leo-ntn-beam-slot-allocation/">HTML edition</a> &middot;
+  <a href="assets/report.pdf">PDF</a></p>
+</footer>
+</body>
+</html>

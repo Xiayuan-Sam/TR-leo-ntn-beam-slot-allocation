@@ -4,9 +4,13 @@ DeepSeek, Gemini and GPT carried out the primary work for the technical report. 
 
 Research prototype and reproducible experiment suite for joint downlink/uplink beam--slot allocation and cross-pattern transition in regenerative LEO NTN HD-FDD systems.
 
-The detailed mathematical model and English technical report are in:
+## Report editions
 
+- **[HTML technical report (GitHub Pages)](https://xiayuan-sam.github.io/TR-leo-ntn-beam-slot-allocation/)** — linked table of contents, MathJax equations, responsive tables, and direct links back to this repository, `results/` and the PDF.
 - [English technical report PDF](technical_report/main.pdf)
+- [Reproducible experiment code and data](https://github.com/Xiayuan-Sam/TR-leo-ntn-beam-slot-allocation)
+
+The HTML edition is the entry page of the report site (`docs/index.html`) and every page header, footer and code/data section links back to this repository. The repository tracks the compiled PDF and the generated `docs/` site; LaTeX sources are not distributed.
 
 ## Environment
 
@@ -60,6 +64,7 @@ make full-pass-baselines
 make full-pass-final
 make pricing
 make all
+make html   # requires local LaTeX sources; rebuilds docs/ for GitHub Pages
 ```
 
 Individual commands:
@@ -101,4 +106,20 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python run_large_pass_experiment.py --methods i
 | `results/robustness_313.csv`, `results/robustness_summary.csv` | Guard-margin, TA-bias and interference-scaling robustness results. |
 | `results/large_pass_pricing_bounds.csv` | Column-generation pricing upper-bound trials. |
 
-See [the technical report PDF](technical_report/main.pdf) for the full data dictionary, parameter defaults, constraint definitions, complexity analysis and experimental methodology.
+## HTML report and GitHub Pages
+
+The GitHub Pages site is published from the `/docs` folder on the `main` branch. Enable it once under **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`**. The site URL is:
+
+<https://xiayuan-sam.github.io/TR-leo-ntn-beam-slot-allocation/>
+
+To rebuild the HTML report after changing the LaTeX sources locally:
+
+```bash
+python3 technical_report/build_html.py --source-dir /path/to/technical_report
+# or, when technical_report/main.tex is present:
+make html
+```
+
+The generator expands the LaTeX inputs, numbers sections/equations/figures/tables, renders algorithms and tables, copies the figures and PDF into `docs/assets/`, and writes a self-contained `docs/index.html` with links to this repository and the `results/` directory.
+
+See the [HTML report](https://xiayuan-sam.github.io/TR-leo-ntn-beam-slot-allocation/) or [PDF technical report](technical_report/main.pdf) for the full data dictionary, parameter defaults, constraint definitions, complexity analysis and experimental methodology.
